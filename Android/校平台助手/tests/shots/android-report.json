@@ -1,0 +1,39 @@
+{
+  "device": "Android 11 (API 30) x86_64 emulator",
+  "apk": "dist/校平台助手-v3.0.apk",
+  "package": "com.sinc.xiaopingtai",
+  "version": "3.0 (versionCode 1)",
+  "install": true,
+  "launch": {
+    "displayedMs": 487,
+    "crashes": 0
+  },
+  "filePicker": "com.android.documentsui/.picker.PickActivity opened",
+  "import": {
+    "source": "9月份 校平台填写.xlsx",
+    "count": 16,
+    "exactCount": 5,
+    "days": "9.1–9.28"
+  },
+  "fill": {
+    "done": 3,
+    "total": 16,
+    "percent": "19%"
+  },
+  "generated": {
+    "docs": 3,
+    "names": [
+      "2026.9.1关键1+1思政第一课.docx",
+      "2026.9.7法制讲座.docx",
+      "2026.9.16应急逃生疏散演练.docx"
+    ]
+  },
+  "saved": {
+    "path": "/sdcard/Download/校平台助手/感悟文档_高一_20261205.zip",
+    "bytes": 18877,
+    "zipValid": true,
+    "docxReopened": true
+  },
+  "consoleErrors": [],
+  "exceptions": []
+}

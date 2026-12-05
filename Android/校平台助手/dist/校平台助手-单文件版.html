@@ -1,0 +1,3397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1e3a8a">
+  <meta name="description" content="校平台助手：导入校平台导出的 Excel，按年级筛选活动，逐条填写感悟，一键生成 Word 文档。全程离线运行，数据不出手机。">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="校平台助手">
+  <title>校平台助手 · 综合素质评价材料生成（单文件版）</title>
+  <!-- 单文件离线版：无需网络与服务器 -->
+  <style>
+/* ==========================================================================
+   校平台助手 · 移动版
+   移动优先：安全区、大触控区、底部标签栏、离线深色模式
+   ========================================================================== */
+
+:root {
+  --brand: #1e3a8a;
+  --brand-2: #2f5fd0;
+  --brand-3: #3f8be0;
+  --accent: #10b981;
+  --accent-ink: #047857;
+  --danger: #dc2626;
+  --bg: #f3f6fb;
+  --bg-deep: #e9eff9;
+  --card: #ffffff;
+  --card-2: #f7f9fd;
+  --card-3: #eef3fb;
+  --line: #e6ecf5;
+  --text: #0f172a;
+  --muted: #64748b;
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, .04);
+  --shadow: 0 12px 32px rgba(15, 23, 42, .07);
+  --radius: 20px;
+  --radius-sm: 14px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --appbar-h: 60px;
+  --tabbar-h: 62px;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overscroll-behavior-y: none;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-image:
+    radial-gradient(1000px 460px at 88% -12%, rgba(47, 95, 208, .10), transparent 62%),
+    radial-gradient(760px 380px at -10% 8%, rgba(16, 185, 129, .08), transparent 60%);
+  background-repeat: no-repeat;
+}
+
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.icon {
+  width: 20px; height: 20px; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+h1, h2, h3, p, ol, ul { margin: 0; }
+
+/* ------------------------------- 布局 ------------------------------- */
+.app {
+  position: relative;
+  max-width: 720px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding-bottom: calc(var(--tabbar-h) + var(--safe-b) + 18px);
+}
+
+.appbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: var(--appbar-h);
+  padding: 0 18px;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  -webkit-backdrop-filter: saturate(160%) blur(14px);
+  backdrop-filter: saturate(160%) blur(14px);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+}
+
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-mark {
+  display: grid; place-items: center;
+  width: 34px; height: 34px; border-radius: 11px;
+  background: linear-gradient(135deg, var(--brand), var(--brand-2) 62%, var(--brand-3));
+  color: #fff; font-size: 17px; font-weight: 700;
+  box-shadow: 0 6px 14px rgba(30, 58, 138, .28);
+}
+.brand-text { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+.brand-text strong { font-size: 16px; letter-spacing: .2px; }
+.brand-text small { font-size: 10.5px; color: var(--muted); letter-spacing: .3px; }
+
+.icon-btn {
+  display: grid; place-items: center;
+  width: 38px; height: 38px; border: 1px solid var(--line);
+  border-radius: 12px; background: var(--card); color: var(--muted);
+  transition: transform .15s ease, color .15s ease;
+}
+.icon-btn:active { transform: scale(.94); color: var(--brand); }
+.icon-btn .icon { width: 19px; height: 19px; }
+
+.main { padding: 16px 16px 20px; }
+
+.view { display: none; animation: viewIn .24s ease both; }
+.view.is-active { display: block; }
+
+@keyframes viewIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ------------------------------- 通用 ------------------------------- */
+.card {
+  background: var(--card);
+  border: 1px solid color-mix(in srgb, var(--line) 74%, transparent);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 16px;
+  margin-top: 14px;
+}
+.card-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  margin-bottom: 12px;
+}
+.card-head h2 { font-size: 15px; font-weight: 650; letter-spacing: .2px; }
+
+.muted { color: var(--muted); }
+.tiny { font-size: 11.5px; }
+.small { font-size: 13px; }
+.center { text-align: center; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 11px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-size: 14px; font-weight: 600;
+  background: var(--card-2); color: var(--text);
+  transition: transform .12s ease, box-shadow .2s ease, background .2s ease;
+  white-space: nowrap;
+}
+.btn:active { transform: scale(.98); }
+.btn .icon { width: 18px; height: 18px; }
+.btn-primary {
+  color: #fff;
+  background: linear-gradient(135deg, var(--brand), var(--brand-2));
+  box-shadow: 0 10px 22px rgba(30, 58, 138, .24);
+}
+.btn-soft {
+  color: var(--brand);
+  background: color-mix(in srgb, var(--brand) 7%, var(--card));
+  border-color: color-mix(in srgb, var(--brand) 12%, var(--line));
+  font-size: 12.5px;
+  padding: 10px 8px;
+}
+.btn-lg { padding: 15px 18px; font-size: 15px; border-radius: 16px; }
+.btn-block { display: flex; width: 100%; }
+.btn .icon + span { white-space: normal; text-align: left; }
+
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--brand-2) 38%, transparent); outline-offset: 2px; }
+
+/* ------------------------------- 首页 ------------------------------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 22px 20px 18px;
+  border-radius: 26px;
+  color: #fff;
+  background: linear-gradient(140deg, #17326f 0%, #1e3a8a 40%, #2f5fd0 78%, #3f8be0 100%);
+  box-shadow: 0 18px 40px rgba(23, 50, 111, .28);
+}
+.hero::before {
+  content: "";
+  position: absolute; right: -70px; top: -90px;
+  width: 230px; height: 230px; border-radius: 50%;
+  background: radial-gradient(circle at 32% 32%, rgba(255, 255, 255, .26), transparent 62%);
+}
+.hero::after {
+  content: "";
+  position: absolute; left: -40px; bottom: -80px;
+  width: 190px; height: 190px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(16, 185, 129, .30), transparent 66%);
+}
+.hero > * { position: relative; z-index: 1; }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 10px;
+  border: 1px solid rgba(255, 255, 255, .22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .12);
+  font-size: 11px; letter-spacing: .3px;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.hero-badge .icon { width: 14px; height: 14px; }
+.hero h1 {
+  margin: 14px 0 8px;
+  font-size: 27px; line-height: 1.32; font-weight: 750;
+  letter-spacing: -.6px;
+}
+.hero p { font-size: 13px; line-height: 1.7; color: rgba(255, 255, 255, .82); max-width: 32em; }
+.hero-flow { display: flex; gap: 8px; margin-top: 18px; list-style: none; padding: 0; }
+.hero-flow li {
+  flex: 1;
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 9px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, .10);
+  font-size: 11px; color: rgba(255, 255, 255, .9);
+  white-space: nowrap;
+}
+.hero-flow b {
+  display: grid; place-items: center;
+  width: 19px; height: 19px; border-radius: 50%;
+  background: rgba(255, 255, 255, .92); color: var(--brand);
+  font-size: 10px; flex: none;
+}
+
+.segmented {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+  padding: 4px; border-radius: 15px; background: var(--card-3);
+}
+.seg-btn {
+  padding: 10px 4px;
+  border: none; border-radius: 12px;
+  background: transparent; color: var(--muted);
+  font-size: 14px; font-weight: 600;
+  transition: background .18s ease, color .18s ease, box-shadow .18s ease;
+}
+.seg-btn.is-active {
+  background: var(--card); color: var(--brand);
+  box-shadow: 0 3px 9px rgba(15, 23, 42, .08);
+}
+
+.upload-card { text-align: center; }
+.upload-card .btn-lg { margin-bottom: 10px; }
+.upload-card.dragover { border-color: var(--brand-2); background: color-mix(in srgb, var(--brand) 4%, var(--card)); }
+
+.summary-card { border-color: color-mix(in srgb, var(--accent) 26%, var(--line)); scroll-margin-top: 74px; }
+.summary-top { margin-bottom: 14px; }
+.file-chip { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.file-ico {
+  display: grid; place-items: center;
+  width: 38px; height: 38px; border-radius: 12px;
+  background: var(--card-3); color: var(--brand-2); flex: none;
+}
+.file-meta { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.file-meta strong { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file-meta small { font-size: 11px; color: var(--muted); margin-top: 1px; }
+.ok-badge {
+  display: grid; place-items: center;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent-ink); flex: none;
+}
+.ok-badge .icon { width: 15px; height: 15px; stroke-width: 2.4; }
+
+.metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.metric {
+  padding: 11px 12px;
+  border-radius: 14px;
+  background: var(--card-2);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.metric b { font-size: 21px; font-weight: 700; color: var(--brand); letter-spacing: -.4px; line-height: 1.25; }
+.metric b.small { font-size: 14px; letter-spacing: 0; }
+.metric span { font-size: 11px; color: var(--muted); }
+
+.summary-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+.summary-actions .btn .icon { width: 16px; height: 16px; }
+
+.steps-card h2 { font-size: 15px; margin-bottom: 4px; }
+.feature-list { list-style: none; padding: 0; margin: 6px 0 0; }
+.feature-list li {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 62%, transparent);
+}
+.feature-list li:last-child { border-bottom: none; padding-bottom: 2px; }
+.feat-ico {
+  display: grid; place-items: center;
+  width: 36px; height: 36px; border-radius: 12px;
+  background: color-mix(in srgb, var(--brand-2) 9%, var(--card));
+  color: var(--brand-2); flex: none;
+}
+.feature-list b { display: block; font-size: 13.5px; font-weight: 600; }
+.feature-list small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.55; }
+
+/* ------------------------------- 填写 ------------------------------- */
+.fill-head { padding: 2px 2px 0; }
+.fill-progress {
+  background: var(--card);
+  border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  border-radius: 18px;
+  padding: 13px 15px;
+  box-shadow: var(--shadow-sm);
+}
+.fill-progress-text {
+  display: flex; align-items: baseline; justify-content: space-between;
+  font-size: 12.5px; color: var(--muted); margin-bottom: 8px;
+}
+.fill-progress-text b { font-size: 17px; color: var(--brand); font-weight: 700; }
+.progress { height: 8px; border-radius: 999px; background: var(--card-3); overflow: hidden; }
+.progress i {
+  display: block; height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), #34d399);
+  transition: width .35s cubic-bezier(.22, .8, .3, 1);
+}
+
+.chips {
+  display: flex; gap: 8px; margin: 12px 0 4px;
+  overflow-x: auto; padding-bottom: 4px;
+  scrollbar-width: none;
+}
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none;
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card); color: var(--muted);
+  font-size: 12.5px;
+  transition: all .16s ease;
+}
+.chip.is-active { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }
+.chip .icon { width: 14px; height: 14px; }
+.chip-copy { margin-left: auto; }
+
+.list { margin-top: 10px; }
+.fill-item {
+  background: var(--card);
+  border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+  border-radius: 18px;
+  padding: 14px 15px 12px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow-sm);
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.fill-item.is-done { border-color: color-mix(in srgb, var(--accent) 30%, var(--line)); }
+.fi-top { display: flex; align-items: center; gap: 8px; }
+.fi-index {
+  display: grid; place-items: center;
+  min-width: 26px; height: 26px; padding: 0 6px;
+  border-radius: 9px;
+  background: var(--card-3); color: var(--brand);
+  font-size: 11.5px; font-weight: 700;
+}
+.fi-chips { display: flex; gap: 6px; flex-wrap: wrap; min-width: 0; }
+.fi-chip {
+  padding: 3px 8px;
+  border-radius: 7px;
+  font-size: 10.5px;
+  background: var(--card-2);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.fi-chip.time { color: var(--brand-2); background: color-mix(in srgb, var(--brand-2) 8%, var(--card)); }
+.fi-copy {
+  margin-left: auto;
+  display: grid; place-items: center;
+  width: 30px; height: 30px; border-radius: 9px;
+  border: 1px solid var(--line); background: var(--card);
+  color: var(--muted); flex: none;
+}
+.fi-copy:active { color: var(--brand); }
+.fi-copy .icon { width: 15px; height: 15px; }
+
+.fi-title {
+  margin: 9px 0 3px;
+  font-size: 14.5px; font-weight: 650; line-height: 1.55;
+  word-break: break-word;
+}
+.fi-meta { font-size: 11px; color: var(--muted); }
+.fi-textarea {
+  width: 100%;
+  min-height: 92px;
+  margin-top: 10px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--card-2);
+  color: var(--text);
+  font-size: 13.5px; line-height: 1.72;
+  resize: none;
+  outline: none;
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+  -webkit-appearance: none;
+}
+.fi-textarea::placeholder { color: color-mix(in srgb, var(--muted) 72%, transparent); }
+.fi-textarea:focus {
+  border-color: color-mix(in srgb, var(--brand-2) 52%, var(--line));
+  background: var(--card);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-2) 12%, transparent);
+}
+.fi-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 7px; font-size: 10.5px; color: var(--muted);
+}
+.fi-count.done { color: var(--accent-ink); }
+.fi-done-badge { display: none; align-items: center; gap: 3px; color: var(--accent-ink); }
+.fi-done-badge .icon { width: 13px; height: 13px; stroke-width: 2.6; }
+.fill-item.is-done .fi-done-badge { display: inline-flex; }
+
+.fill-actions {
+  position: sticky;
+  bottom: calc(var(--tabbar-h) + var(--safe-b) - 1px);
+  z-index: 20;
+  margin: 12px -16px -10px;
+  padding: 26px 16px 10px;
+  background: linear-gradient(to top,
+    var(--bg) 64%,
+    color-mix(in srgb, var(--bg) 82%, transparent) 84%,
+    transparent 100%);
+}
+.fill-actions .btn {
+  border-radius: 16px;
+  padding: 14px;
+  box-shadow: 0 10px 26px rgba(30, 58, 138, .28);
+}
+.fill-actions .btn .icon { width: 19px; height: 19px; }
+
+/* ------------------------------- 统计 ------------------------------- */
+.stats-hero {
+  border-radius: 24px;
+  padding: 20px 20px 18px;
+  color: #fff;
+  background: linear-gradient(140deg, #064e3b 0%, #047857 55%, #10b981 120%);
+  box-shadow: 0 16px 34px rgba(4, 120, 87, .24);
+}
+.muted-on-dark { font-size: 12px; color: rgba(255, 255, 255, .72); }
+.stats-total { display: flex; align-items: baseline; gap: 6px; margin: 4px 0 2px; }
+.stats-total b { font-size: 42px; font-weight: 750; letter-spacing: -1.4px; line-height: 1.1; }
+.stats-total small { font-size: 13px; color: rgba(255, 255, 255, .8); }
+.stats-hero p { font-size: 11.5px; color: rgba(255, 255, 255, .66); }
+
+.stat-list { display: flex; flex-direction: column; gap: 13px; }
+.stat-row { display: flex; flex-direction: column; gap: 6px; }
+.stat-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.stat-label { font-size: 13px; font-weight: 550; }
+.stat-hours { font-size: 13px; font-weight: 650; color: var(--brand); }
+.stat-hours.zero { color: var(--muted); font-weight: 500; font-size: 11.5px; }
+.stat-track { height: 7px; border-radius: 999px; background: var(--card-3); overflow: hidden; }
+.stat-fill {
+  display: block;
+  height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, var(--brand-2), var(--brand-3));
+  transition: width .4s ease;
+}
+.stat-row.is-empty .stat-fill { background: var(--line); }
+
+.note-card { display: flex; gap: 9px; align-items: flex-start; background: color-mix(in srgb, var(--brand) 3%, var(--card)); }
+.note-card .icon { width: 16px; height: 16px; color: var(--muted); margin-top: 2px; flex: none; }
+.note-card p { font-size: 11.5px; color: var(--muted); line-height: 1.72; }
+
+/* ------------------------------- 我的 ------------------------------- */
+.profile {
+  display: flex; align-items: center; gap: 13px;
+  padding: 18px;
+  border-radius: 24px;
+  color: #fff;
+  background: linear-gradient(140deg, #17326f, #1e3a8a 52%, #2f5fd0 100%);
+  box-shadow: 0 16px 34px rgba(23, 50, 111, .24);
+}
+.profile-logo {
+  display: grid; place-items: center;
+  width: 52px; height: 52px; border-radius: 16px;
+  background: rgba(255, 255, 255, .14);
+  border: 1px solid rgba(255, 255, 255, .22);
+  font-size: 23px; font-weight: 700;
+}
+.profile-info { flex: 1; min-width: 0; }
+.profile-info h2 { font-size: 17px; font-weight: 650; }
+.profile-info p { font-size: 11.5px; color: rgba(255, 255, 255, .72); margin-top: 2px; }
+.offline-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 5px 9px; border-radius: 999px;
+  background: rgba(16, 185, 129, .18);
+  border: 1px solid rgba(16, 185, 129, .35);
+  color: #a7f3d0; font-size: 10.5px;
+}
+.offline-pill .icon { width: 12px; height: 12px; }
+
+.group-title { margin: 18px 4px 7px; font-size: 11.5px; color: var(--muted); letter-spacing: .4px; }
+.list-card { padding: 2px 14px; margin-top: 0; }
+.row {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; padding: 13px 2px;
+  background: none; border: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 62%, transparent);
+  text-align: left; color: inherit;
+}
+.row:last-child { border-bottom: none; }
+.row-ico {
+  display: grid; place-items: center;
+  width: 34px; height: 34px; border-radius: 11px;
+  background: var(--card-3); color: var(--brand-2); flex: none;
+}
+.row-ico.brand { background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #fff; }
+.row-ico .icon { width: 17px; height: 17px; }
+.row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.row-main b { font-size: 13.5px; font-weight: 550; }
+.row-main small { font-size: 11px; color: var(--muted); margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row-arrow { width: 17px; height: 17px; color: color-mix(in srgb, var(--muted) 52%, transparent); }
+.row.danger .row-main b { color: var(--danger); }
+.row.danger .row-ico { background: color-mix(in srgb, var(--danger) 9%, var(--card)); color: var(--danger); }
+
+.switch {
+  position: relative; flex: none;
+  width: 42px; height: 25px; border-radius: 999px;
+  background: #d7dfec;
+  transition: background .2s ease;
+}
+.switch i {
+  position: absolute; top: 2px; left: 2px;
+  width: 21px; height: 21px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(15, 23, 42, .25);
+  transition: transform .2s cubic-bezier(.2, .8, .3, 1.1);
+}
+.switch.on { background: var(--accent); }
+.switch.on i { transform: translateX(17px); }
+
+.foot-note {
+  margin: 22px 6px 0;
+  font-size: 10.5px; line-height: 1.75; text-align: center;
+  color: color-mix(in srgb, var(--muted) 84%, transparent);
+}
+
+/* ------------------------------- 空状态 ------------------------------- */
+.empty { padding: 40px 20px; text-align: center; }
+.empty-art {
+  display: grid; place-items: center;
+  width: 64px; height: 64px; margin: 0 auto 14px;
+  border-radius: 20px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--brand-2);
+  box-shadow: var(--shadow-sm);
+}
+.empty-art .icon { width: 28px; height: 28px; }
+.empty h3 { font-size: 15px; font-weight: 600; }
+.empty p { font-size: 12.5px; color: var(--muted); margin: 5px 0 16px; }
+
+/* ------------------------------- 标签栏 ------------------------------- */
+.tabbar {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 40;
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 7px 10px calc(7px + var(--safe-b));
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  backdrop-filter: saturate(180%) blur(18px);
+  border-top: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  box-shadow: 0 -10px 28px rgba(15, 23, 42, .05);
+}
+.tab {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 4px 0 3px;
+  border: none; background: none;
+  color: color-mix(in srgb, var(--muted) 88%, transparent);
+  font-size: 10.5px;
+  transition: color .16s ease, transform .16s ease;
+}
+.tab .icon { width: 22px; height: 22px; }
+.tab.is-active { color: var(--brand); font-weight: 600; }
+.tab.is-active .icon { stroke-width: 2.1; }
+.tab:active { transform: scale(.94); }
+.tab-dot {
+  position: absolute; top: 3px; right: calc(50% - 17px);
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--card);
+}
+
+/* ------------------------------- 底部弹层 ------------------------------- */
+.sheet-wrap { position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; }
+.sheet-backdrop {
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0; inset: 0;
+  background: rgba(9, 15, 30, .46);
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  animation: fadeIn .2s ease both;
+}
+.sheet {
+  position: relative;
+  width: 100%; max-width: 720px;
+  max-height: 88vh;
+  max-height: 88dvh;
+  display: flex; flex-direction: column;
+  background: var(--card);
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -18px 50px rgba(15, 23, 42, .2);
+  animation: sheetUp .26s cubic-bezier(.22, .8, .3, 1) both;
+  padding-bottom: var(--safe-b);
+}
+@keyframes sheetUp { from { transform: translateY(28px); opacity: .6; } to { transform: none; opacity: 1; } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.sheet-grip { width: 38px; height: 4px; border-radius: 999px; background: var(--line); margin: 9px auto 0; }
+.sheet-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 8px 18px 10px;
+}
+.sheet-head h2 { font-size: 16px; font-weight: 650; }
+.sheet-head .icon-btn { width: 32px; height: 32px; border-radius: 10px; font-size: 14px; }
+.sheet-body { padding: 0 18px 8px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.sheet-foot { padding: 10px 18px 16px; display: flex; gap: 10px; }
+.sheet-foot .btn { flex: 1; }
+
+.sheet-text { font-size: 13px; line-height: 1.85; color: var(--muted); }
+.sheet-text h3 { font-size: 13.5px; color: var(--text); margin: 16px 0 6px; font-weight: 650; }
+.sheet-text h3:first-child { margin-top: 4px; }
+.sheet-text p { margin: 0 0 8px; }
+.sheet-text ul { margin: 0 0 10px; padding-left: 18px; }
+.sheet-text li { margin: 3px 0; }
+.sheet-text b { color: var(--text); font-weight: 600; }
+
+.preview-wrap { overflow: auto; max-height: 52vh; border: 1px solid var(--line); border-radius: 14px; }
+.preview-table { width: 100%; border-collapse: collapse; font-size: 11px; table-layout: fixed; }
+.preview-table th {
+  position: sticky; top: 0; z-index: 1;
+  background: var(--card-3); color: var(--text);
+  text-align: left; font-weight: 600; white-space: nowrap;
+  padding: 8px 7px; border-bottom: 1px solid var(--line);
+}
+.preview-table td {
+  padding: 8px 7px; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+  color: var(--muted); vertical-align: top;
+  word-break: break-word; line-height: 1.55;
+}
+.preview-table tr:last-child td { border-bottom: none; }
+.preview-table td.title { color: var(--text); }
+.preview-table td.time { white-space: nowrap; }
+
+.doc-list { display: flex; flex-direction: column; gap: 8px; }
+.doc-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 13px;
+  background: var(--card-2);
+}
+.doc-row .doc-ico {
+  display: grid; place-items: center;
+  width: 32px; height: 32px; border-radius: 9px;
+  background: color-mix(in srgb, var(--brand-2) 10%, var(--card));
+  color: var(--brand-2); flex: none;
+}
+.doc-row .doc-ico .icon { width: 16px; height: 16px; }
+.doc-row .doc-name {
+  flex: 1; min-width: 0;
+  font-size: 12px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.doc-row .doc-dl {
+  border: 1px solid var(--line); background: var(--card);
+  color: var(--brand); border-radius: 9px;
+  padding: 5px 10px; font-size: 11px; font-weight: 600;
+  flex: none;
+}
+
+/* ------------------------------- 提示 / 加载 ------------------------------- */
+.busy {
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; z-index: 80;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
+  font-size: 13px; color: var(--muted);
+}
+.spinner {
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 3px solid color-mix(in srgb, var(--brand-2) 16%, transparent);
+  border-top-color: var(--brand-2);
+  animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.toast {
+  position: fixed;
+  top: calc(var(--appbar-h) + 12px);
+  left: 50%;
+  z-index: 90;
+  transform: translate(-50%, -10px);
+  max-width: min(86vw, 420px);
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, .92);
+  color: #fff;
+  font-size: 12.5px; line-height: 1.55;
+  text-align: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity .2s ease, transform .2s ease;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, .3);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ------------------------------- 深色模式 ------------------------------- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0a1120;
+    --bg-deep: #0d1628;
+    --card: #121b2d;
+    --card-2: #172135;
+    --card-3: #1d2941;
+    --line: #24324c;
+    --text: #e8eefb;
+    --muted: #93a3bd;
+    --shadow-sm: 0 2px 10px rgba(0, 0, 0, .22);
+    --shadow: 0 16px 40px rgba(0, 0, 0, .34);
+  }
+  body {
+    background-image:
+      radial-gradient(1000px 460px at 88% -12%, rgba(47, 95, 208, .16), transparent 62%),
+      radial-gradient(760px 380px at -10% 8%, rgba(16, 185, 129, .10), transparent 60%);
+  }
+  .switch { background: #2b3a56; }
+  .toast { background: rgba(232, 238, 251, .94); color: #0f172a; }
+  .sheet { box-shadow: 0 -18px 50px rgba(0, 0, 0, .5); }
+}
+
+/* ------------------------------- 大屏 ------------------------------- */
+@media (min-width: 720px) {
+  .app { padding-bottom: 92px; }
+  .main { padding: 20px 20px 24px; }
+  .tabbar { border-left: 1px solid var(--line); border-right: 1px solid var(--line); border-radius: 20px 20px 0 0; }
+  .hero h1 { font-size: 30px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+
+/* ------------------- 旧版 WebView 兼容（不支持 color-mix 时的回退） ------------------- */
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+  .appbar { background: var(--bg); border-bottom-color: var(--line); }
+  .tabbar { background: var(--card); border-top-color: var(--line); }
+  .card { border-color: var(--line); }
+  .summary-card { border-color: var(--line); }
+  .upload-card.dragover { background: var(--card-2); }
+  .fill-progress, .fill-item { border-color: var(--line); }
+  .fill-item.is-done { border-color: var(--accent); }
+  .btn-soft { background: var(--card-2); border-color: var(--line); }
+  .feature-list li, .row, .preview-table td { border-bottom-color: var(--line); }
+  .fill-actions { background: var(--bg); }
+  .busy { background: var(--bg); }
+  .spinner { border-color: var(--line); border-top-color: var(--brand-2); }
+  .fi-textarea::placeholder { color: var(--muted); }
+  .fi-textarea:focus { border-color: var(--brand-2); box-shadow: 0 0 0 3px rgba(47, 95, 208, .12); }
+  .note-card { background: var(--card-2); }
+  .ok-badge { background: rgba(16, 185, 129, .14); }
+  .feat-ico { background: var(--card-2); }
+  .fi-chip.time { background: var(--card-2); }
+  .row-arrow { color: var(--muted); }
+  .tab { color: var(--muted); }
+  :focus-visible { outline: 3px solid rgba(47, 95, 208, .38); }
+}
+
+  </style>
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4l10-10a2.5 2.5 0 0 0-3.5-3.5L4.5 16.5 4 20Z"/><path d="M13.5 7.5 16.5 10.5"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10m5 10V4m5 16v-7m5 7V7"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c.8-3.6 3.5-5.4 7-5.4s6.2 1.8 7 5.4"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="10" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0 4-4m-4 4-4-4"/><path d="M5 19h14"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 16V4m0 0L8 8m4-4 4 4"/><path d="M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h7l5 5v13H6z"/><path d="M13 3v5h5"/><path d="M9 13h6M9 17h6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 1.8"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.2"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M14 5h5v5"/><path d="M19 5 11 13"/><path d="M9 5H5v14h14v-4"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4 3 7.5 7 9 4-1.5 7-5 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 4l1.8 4.7L18.5 10l-4.7 1.8L12 16.5l-1.8-4.7L5.5 10l4.7-1.3L12 4Z"/><path d="M18 16.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2Z"/></symbol>
+  </svg>
+
+  <div class="app" id="app">
+    <header class="appbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">校</span>
+        <span class="brand-text">
+          <strong>校平台助手</strong>
+          <small>综合素质评价 · 移动版</small>
+        </span>
+      </div>
+      <button class="icon-btn" id="btn-help" type="button" aria-label="使用说明">
+        <svg class="icon"><use href="#i-info"></use></svg>
+      </button>
+    </header>
+
+    <main class="main" id="main">
+      <!-- ==================== 第一步：导入 ==================== -->
+      <section class="view is-active" data-view="import" id="view-import">
+        <div class="hero">
+          <span class="hero-badge"><svg class="icon"><use href="#i-shield"></use></svg> 离线运行 · 数据不出手机</span>
+          <h1>校平台材料，<br>三步就搞定。</h1>
+          <p>导入校平台导出的 Excel，自动筛出你要填的活动，逐条写感悟，一键生成 Word。</p>
+          <ol class="hero-flow">
+            <li><b>1</b>导入筛选</li>
+            <li><b>2</b>填写感悟</li>
+            <li><b>3</b>生成文档</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>选择年级</h2>
+            <span class="muted tiny">按填写年段筛选活动</span>
+          </div>
+          <div class="segmented" id="grade-seg" role="group" aria-label="选择年级">
+            <button type="button" class="seg-btn is-active" data-grade="高一">高一</button>
+            <button type="button" class="seg-btn" data-grade="高二">高二</button>
+            <button type="button" class="seg-btn" data-grade="高三">高三</button>
+          </div>
+        </div>
+
+        <div class="card upload-card" id="upload-card">
+          <button class="btn btn-primary btn-lg btn-block" id="btn-pick" type="button">
+            <svg class="icon"><use href="#i-upload"></use></svg>
+            选择 Excel 文件
+          </button>
+          <p class="muted tiny center">支持 .xlsx / .csv · 可从微信、QQ、文件管理中选择</p>
+        </div>
+
+        <div class="card summary-card" id="summary-card" hidden>
+          <div class="summary-top">
+            <div class="file-chip">
+              <span class="file-ico"><svg class="icon"><use href="#i-file"></use></svg></span>
+              <span class="file-meta">
+                <strong id="sum-file">—</strong>
+                <small id="sum-sub">已解析</small>
+              </span>
+              <span class="ok-badge"><svg class="icon"><use href="#i-check"></use></svg></span>
+            </div>
+          </div>
+          <div class="metrics">
+            <div class="metric"><b id="sum-count">0</b><span>条有效活动</span></div>
+            <div class="metric"><b id="sum-exact">0</b><span>个校平台待填</span></div>
+            <div class="metric"><b id="sum-cats">0</b><span>类活动</span></div>
+            <div class="metric"><b id="sum-days" class="small">—</b><span>时间范围</span></div>
+          </div>
+          <div class="summary-actions">
+            <button class="btn btn-soft" id="btn-preview" type="button">
+              <svg class="icon"><use href="#i-file"></use></svg> 查看清单
+            </button>
+            <button class="btn btn-soft" id="btn-copy-all" type="button">
+              <svg class="icon"><use href="#i-copy"></use></svg> 复制 AI 提示语
+            </button>
+            <button class="btn btn-soft" id="btn-export" type="button">
+              <svg class="icon"><use href="#i-download"></use></svg> 导出材料表
+            </button>
+          </div>
+          <button class="btn btn-primary btn-block" id="btn-start-fill" type="button">
+            开始填写感悟
+            <svg class="icon"><use href="#i-chevron"></use></svg>
+          </button>
+        </div>
+
+        <div class="card steps-card">
+          <h2>它能帮你做什么</h2>
+          <ul class="feature-list">
+            <li><span class="feat-ico"><svg class="icon"><use href="#i-upload"></use></svg></span><div><b>自动清洗 Excel</b><small>拆合并单元格、剔除无关列、按年级过滤</small></div></li>
+            <li><span class="feat-ico"><svg class="icon"><use href="#i-edit"></use></svg></span><div><b>手机逐条填写</b><small>自动保存草稿，随时复制 AI 提示语</small></div></li>
+            <li><span class="feat-ico"><svg class="icon"><use href="#i-download"></use></svg></span><div><b>生成标准 Word</b><small>每条一份 .docx，也能打包下载</small></div></li>
+            <li><span class="feat-ico"><svg class="icon"><use href="#i-clock"></use></svg></span><div><b>活动时长统计</b><small>主题班会、集体活动、劳动教育一目了然</small></div></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ==================== 第二步：填写 ==================== -->
+      <section class="view" data-view="fill" id="view-fill" hidden>
+        <div class="fill-head">
+          <div class="fill-progress">
+            <div class="fill-progress-text"><span>已填写 <b id="fill-count">0</b> / <span id="fill-total">0</span></span><span id="fill-percent">0%</span></div>
+            <div class="progress"><i id="fill-bar" style="width:0%"></i></div>
+          </div>
+          <div class="chips" id="fill-filter">
+            <button type="button" class="chip is-active" data-filter="all">全部</button>
+            <button type="button" class="chip" data-filter="todo">未填写</button>
+            <button type="button" class="chip" data-filter="done">已填写</button>
+            <button type="button" class="chip chip-copy" id="btn-copy-all-fill" title="复制全部提示语">
+              <svg class="icon"><use href="#i-copy"></use></svg> 提示语
+            </button>
+          </div>
+        </div>
+
+        <div class="list" id="fill-list"></div>
+
+        <div class="empty" id="fill-empty" hidden>
+          <div class="empty-art"><svg class="icon"><use href="#i-edit"></use></svg></div>
+          <h3>还没有可填写的活动</h3>
+          <p>先去「导入」选择校平台导出的 Excel 文件。</p>
+          <button class="btn btn-primary" type="button" data-goto="import">去导入</button>
+        </div>
+
+        <div class="fill-actions" id="fill-actions">
+          <button class="btn btn-primary btn-block" id="btn-generate" type="button">
+            <svg class="icon"><use href="#i-download"></use></svg>
+            <span id="btn-generate-text">生成 Word 文档</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== 第三步：统计 ==================== -->
+      <section class="view" data-view="stats" id="view-stats" hidden>
+        <div class="stats-hero">
+          <span class="muted-on-dark">本次活动总时长</span>
+          <div class="stats-total"><b id="stat-total">0</b><small>小时</small></div>
+          <p id="stats-sub">按校平台导出的课时统计</p>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>分类统计</h2><span class="muted tiny" id="stat-count-label">—</span></div>
+          <div class="stat-list" id="stat-list"></div>
+        </div>
+
+        <div class="card note-card">
+          <svg class="icon"><use href="#i-info"></use></svg>
+          <p>统计口径与桌面版一致：按「活动项目」归类，累加「活动课时/小时」。带“每次 1”等文字说明的单元格不计入数值。日常生活劳动填写过可以忽略。数据仅供参考。</p>
+        </div>
+
+        <div class="empty" id="stats-empty" hidden>
+          <div class="empty-art"><svg class="icon"><use href="#i-chart"></use></svg></div>
+          <h3>还没有统计数据</h3>
+          <p>导入 Excel 后会自动统计本次活动时长。</p>
+          <button class="btn btn-primary" type="button" data-goto="import">去导入</button>
+        </div>
+      </section>
+
+      <!-- ==================== 我的 ==================== -->
+      <section class="view" data-view="me" id="view-me" hidden>
+        <div class="profile">
+          <span class="profile-logo">校</span>
+          <div class="profile-info">
+            <h2>校平台助手</h2>
+            <p>移动版 v3.0 · By-Sinc_33</p>
+          </div>
+          <span class="offline-pill"><svg class="icon"><use href="#i-shield"></use></svg> 离线</span>
+        </div>
+
+        <div class="card list-card" id="install-card" hidden>
+          <button class="row" id="btn-install" type="button">
+            <span class="row-ico brand"><svg class="icon"><use href="#i-phone"></use></svg></span>
+            <span class="row-main"><b>安装到手机</b><small>像 App 一样从桌面打开，离线可用</small></span>
+            <svg class="icon row-arrow"><use href="#i-chevron"></use></svg>
+          </button>
+        </div>
+
+        <div class="group-title">快捷入口</div>
+        <div class="card list-card">
+          <a class="row" href="https://fzmhezjx.ceedu.cn/default.aspx" target="_blank" rel="noopener">
+            <span class="row-ico"><svg class="icon"><use href="#i-link"></use></svg></span>
+            <span class="row-main"><b>打开校平台</b><small>fzmhezjx.ceedu.cn</small></span>
+            <svg class="icon row-arrow"><use href="#i-chevron"></use></svg>
+          </a>
+          <a class="row" href="http://112.111.2.107/eedu_pro_fj/r_login.do" target="_blank" rel="noopener">
+            <span class="row-ico"><svg class="icon"><use href="#i-link"></use></svg></span>
+            <span class="row-main"><b>打开省平台</b><small>综合素质评价省级系统</small></span>
+            <svg class="icon row-arrow"><use href="#i-chevron"></use></svg>
+          </a>
+          <a class="row" href="https://chat.deepseek.com/" target="_blank" rel="noopener">
+            <span class="row-ico"><svg class="icon"><use href="#i-sparkle"></use></svg></span>
+            <span class="row-main"><b>打开 DeepSeek</b><small>用复制的提示语生成感悟</small></span>
+            <svg class="icon row-arrow"><use href="#i-chevron"></use></svg>
+          </a>
+        </div>
+
+        <div class="group-title">设置</div>
+        <div class="card list-card">
+          <button class="row" id="btn-format" type="button">
+            <span class="row-ico"><svg class="icon"><use href="#i-file"></use></svg></span>
+            <span class="row-main"><b>Word 文档格式</b><small id="format-label">带标题标签（时间 / 项目 / 主题 / 感悟）</small></span>
+            <span class="switch" id="format-switch" aria-hidden="true"><i></i></span>
+          </button>
+          <button class="row" id="btn-open-help" type="button">
+            <span class="row-ico"><svg class="icon"><use href="#i-info"></use></svg></span>
+            <span class="row-main"><b>使用说明</b><small>三步流程、文件说明、常见问题</small></span>
+            <svg class="icon row-arrow"><use href="#i-chevron"></use></svg>
+          </button>
+          <button class="row" id="btn-open-privacy" type="button">
+            <span class="row-ico"><svg class="icon"><use href="#i-shield"></use></svg></span>
+            <span class="row-main"><b>隐私与免责声明</b><small>纯本地处理，不联网上传</small></span>
+            <svg class="icon row-arrow"><use href="#i-chevron"></use></svg>
+          </button>
+        </div>
+
+        <div class="group-title">数据</div>
+        <div class="card list-card">
+          <button class="row" id="btn-backup" type="button">
+            <span class="row-ico"><svg class="icon"><use href="#i-download"></use></svg></span>
+            <span class="row-main"><b>导出材料表（备份）</b><small>换手机时可用它继续填写</small></span>
+            <svg class="icon row-arrow"><use href="#i-chevron"></use></svg>
+          </button>
+          <button class="row danger" id="btn-clear" type="button">
+            <span class="row-ico"><svg class="icon"><use href="#i-trash"></use></svg></span>
+            <span class="row-main"><b>清除本机数据</b><small>删除已导入的活动和感悟草稿</small></span>
+            <svg class="icon row-arrow"><use href="#i-chevron"></use></svg>
+          </button>
+        </div>
+
+        <p class="foot-note">本工具免费、非商业用途，仅辅助完成校平台填写。<br>请勿用于伪造或篡改综合素质评价。</p>
+      </section>
+    </main>
+
+    <nav class="tabbar" id="tabbar" aria-label="主导航">
+      <button type="button" class="tab is-active" data-tab="import">
+        <svg class="icon"><use href="#i-upload"></use></svg><span>导入</span>
+      </button>
+      <button type="button" class="tab" data-tab="fill">
+        <svg class="icon"><use href="#i-edit"></use></svg><span>填写</span>
+        <i class="tab-dot" id="tab-dot" hidden></i>
+      </button>
+      <button type="button" class="tab" data-tab="stats">
+        <svg class="icon"><use href="#i-chart"></use></svg><span>统计</span>
+      </button>
+      <button type="button" class="tab" data-tab="me">
+        <svg class="icon"><use href="#i-user"></use></svg><span>我的</span>
+      </button>
+    </nav>
+  </div>
+
+  <input type="file" id="file-input" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
+
+  <div class="sheet-wrap" id="sheet" hidden>
+    <div class="sheet-backdrop" id="sheet-backdrop"></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h2 id="sheet-title">标题</h2>
+        <button class="icon-btn" id="sheet-close" type="button" aria-label="关闭">✕</button>
+      </div>
+      <div class="sheet-body" id="sheet-body"></div>
+      <div class="sheet-foot" id="sheet-foot"></div>
+    </div>
+  </div>
+
+  <div class="busy" id="busy" hidden>
+    <div class="spinner"></div>
+    <span id="busy-text">处理中…</span>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+/*!
+ * zip.js —— 零依赖 ZIP 读写（STORE 写入 / DEFLATE 解压）
+ * 用于在手机浏览器本地解析 .xlsx、生成 .xlsx / .docx / .zip
+ * 无任何网络请求，无第三方库。
+ */
+(function (global) {
+  'use strict';
+
+  /* ----------------------------- CRC32 ----------------------------- */
+  var CRC_TABLE = (function () {
+    var table = new Uint32Array(256);
+    for (var i = 0; i < 256; i++) {
+      var c = i;
+      for (var k = 0; k < 8; k++) {
+        c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      }
+      table[i] = c >>> 0;
+    }
+    return table;
+  })();
+
+  function crc32(bytes, seed) {
+    var crc = (seed || 0) ^ 0xFFFFFFFF;
+    for (var i = 0; i < bytes.length; i++) {
+      crc = CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+    }
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  /* --------------------------- UTF-8 编解码 --------------------------- */
+  var encoder = new TextEncoder();
+  var decoder = new TextDecoder('utf-8');
+  function utf8Encode(str) { return encoder.encode(str); }
+  function utf8Decode(bytes) { return decoder.decode(bytes); }
+
+  /* ------------------------- DEFLATE 解压核心 ------------------------- */
+  var LENGTH_BASE = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31,
+    35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258];
+  var LENGTH_EXTRA = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2,
+    3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0];
+  var DIST_BASE = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193,
+    257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577];
+  var DIST_EXTRA = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6,
+    7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13];
+  var CLEN_ORDER = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
+
+  function buildHuffman(lengths) {
+    var counts = new Uint16Array(16);
+    var symbols = new Uint16Array(lengths.length);
+    var i;
+    for (i = 0; i < lengths.length; i++) counts[lengths[i]]++;
+    counts[0] = 0;
+    var offsets = new Uint16Array(16);
+    for (i = 1; i < 16; i++) offsets[i] = offsets[i - 1] + counts[i - 1];
+    for (i = 0; i < lengths.length; i++) {
+      if (lengths[i]) symbols[offsets[lengths[i]]++] = i;
+    }
+    return { counts: counts, symbols: symbols };
+  }
+
+  function inflateRaw(input) {
+    var pos = 0;
+    var bitBuf = 0;
+    var bitCnt = 0;
+    var out = new Uint8Array(Math.max(1024, input.length * 3));
+    var outPos = 0;
+
+    function ensure(n) {
+      if (outPos + n <= out.length) return;
+      var cap = out.length * 2;
+      while (cap < outPos + n) cap *= 2;
+      var next = new Uint8Array(cap);
+      next.set(out.subarray(0, outPos));
+      out = next;
+    }
+
+    function bits(n) {
+      while (bitCnt < n) {
+        if (pos >= input.length) throw new Error('压缩数据不完整');
+        bitBuf |= input[pos++] << bitCnt;
+        bitCnt += 8;
+      }
+      var value = bitBuf & ((1 << n) - 1);
+      bitBuf >>>= n;
+      bitCnt -= n;
+      return value;
+    }
+
+    function decode(tree) {
+      var code = 0;
+      var first = 0;
+      var index = 0;
+      for (var len = 1; len < 16; len++) {
+        code |= bits(1);
+        var count = tree.counts[len];
+        if (code - first < count) return tree.symbols[index + (code - first)];
+        index += count;
+        first = (first + count) << 1;
+        code <<= 1;
+      }
+      throw new Error('无效的霍夫曼编码');
+    }
+
+    var fixedLit = null;
+    var fixedDist = null;
+    function getFixed() {
+      if (fixedLit) return;
+      var lit = new Uint8Array(288);
+      var i;
+      for (i = 0; i < 144; i++) lit[i] = 8;
+      for (i = 144; i < 256; i++) lit[i] = 9;
+      for (i = 256; i < 280; i++) lit[i] = 7;
+      for (i = 280; i < 288; i++) lit[i] = 8;
+      fixedLit = buildHuffman(lit);
+      var dist = new Uint8Array(32);
+      for (i = 0; i < 32; i++) dist[i] = 5;
+      fixedDist = buildHuffman(dist);
+    }
+
+    var last = 0;
+    while (!last) {
+      last = bits(1);
+      var type = bits(2);
+      if (type === 0) {
+        bitBuf = 0;
+        bitCnt = 0;
+        if (pos + 4 > input.length) throw new Error('压缩数据不完整');
+        var len = input[pos] | (input[pos + 1] << 8);
+        var nlen = input[pos + 2] | (input[pos + 3] << 8);
+        pos += 4;
+        if ((len ^ 0xFFFF) !== nlen) throw new Error('存储块长度校验失败');
+        if (pos + len > input.length) throw new Error('压缩数据不完整');
+        ensure(len);
+        out.set(input.subarray(pos, pos + len), outPos);
+        outPos += len;
+        pos += len;
+        continue;
+      }
+      var litTree, distTree;
+      if (type === 1) {
+        getFixed();
+        litTree = fixedLit;
+        distTree = fixedDist;
+      } else if (type === 2) {
+        var hlit = bits(5) + 257;
+        var hdist = bits(5) + 1;
+        var hclen = bits(4) + 4;
+        var clens = new Uint8Array(19);
+        for (var c = 0; c < hclen; c++) clens[CLEN_ORDER[c]] = bits(3);
+        var clTree = buildHuffman(clens);
+        var lengths = new Uint8Array(hlit + hdist);
+        var n = 0;
+        while (n < hlit + hdist) {
+          var sym = decode(clTree);
+          if (sym < 16) {
+            lengths[n++] = sym;
+          } else {
+            var repeat, value;
+            if (sym === 16) {
+              if (n === 0) throw new Error('重复码缺少前值');
+              value = lengths[n - 1];
+              repeat = 3 + bits(2);
+            } else if (sym === 17) {
+              value = 0;
+              repeat = 3 + bits(3);
+            } else {
+              value = 0;
+              repeat = 11 + bits(7);
+            }
+            if (n + repeat > hlit + hdist) throw new Error('码长数量越界');
+            while (repeat--) lengths[n++] = value;
+          }
+        }
+        litTree = buildHuffman(lengths.subarray(0, hlit));
+        distTree = buildHuffman(lengths.subarray(hlit));
+      } else {
+        throw new Error('不支持的压缩块类型');
+      }
+
+      for (;;) {
+        var symbol = decode(litTree);
+        if (symbol < 256) {
+          ensure(1);
+          out[outPos++] = symbol;
+        } else if (symbol === 256) {
+          break;
+        } else {
+          var li = symbol - 257;
+          if (li >= LENGTH_BASE.length) throw new Error('无效的长度码');
+          var length = LENGTH_BASE[li] + (LENGTH_EXTRA[li] ? bits(LENGTH_EXTRA[li]) : 0);
+          var dsym = decode(distTree);
+          if (dsym >= DIST_BASE.length) throw new Error('无效的距离码');
+          var distance = DIST_BASE[dsym] + (DIST_EXTRA[dsym] ? bits(DIST_EXTRA[dsym]) : 0);
+          if (distance > outPos) throw new Error('距离超出已解压数据');
+          ensure(length);
+          var from = outPos - distance;
+          for (var k = 0; k < length; k++) out[outPos++] = out[from + k];
+        }
+      }
+    }
+    return out.subarray(0, outPos);
+  }
+
+  /* ----------------------------- ZIP 读取 ----------------------------- */
+  function findEOCD(bytes) {
+    var min = Math.max(0, bytes.length - 22 - 0xFFFF);
+    for (var i = bytes.length - 22; i >= min; i--) {
+      if (bytes[i] === 0x50 && bytes[i + 1] === 0x4B &&
+          bytes[i + 2] === 0x05 && bytes[i + 3] === 0x06) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  function unzip(buffer) {
+    var bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
+    var eocd = findEOCD(bytes);
+    if (eocd < 0) throw new Error('不是有效的 ZIP/XLSX 文件');
+    var view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    var total = view.getUint16(eocd + 10, true);
+    var cdSize = view.getUint32(eocd + 12, true);
+    var cdOffset = view.getUint32(eocd + 16, true);
+    if (total === 0xFFFF || cdOffset === 0xFFFFFFFF) {
+      throw new Error('暂不支持 ZIP64 格式');
+    }
+    if (cdOffset + cdSize > bytes.length) throw new Error('ZIP 目录越界');
+
+    var files = new Map();
+    var p = cdOffset;
+    for (var i = 0; i < total; i++) {
+      if (view.getUint32(p, true) !== 0x02014B50) throw new Error('ZIP 目录损坏');
+      var flags = view.getUint16(p + 8, true);
+      var method = view.getUint16(p + 10, true);
+      var compSize = view.getUint32(p + 20, true);
+      var uncompSize = view.getUint32(p + 24, true);
+      var nameLen = view.getUint16(p + 28, true);
+      var extraLen = view.getUint16(p + 30, true);
+      var commentLen = view.getUint16(p + 32, true);
+      var localOffset = view.getUint32(p + 42, true);
+      var name = utf8Decode(bytes.subarray(p + 46, p + 46 + nameLen));
+      p += 46 + nameLen + extraLen + commentLen;
+
+      if (view.getUint32(localOffset, true) !== 0x04034B50) throw new Error('ZIP 本地头损坏');
+      var lNameLen = view.getUint16(localOffset + 26, true);
+      var lExtraLen = view.getUint16(localOffset + 28, true);
+      var dataStart = localOffset + 30 + lNameLen + lExtraLen;
+      var raw = bytes.subarray(dataStart, dataStart + compSize);
+      var data;
+      if (method === 0) {
+        data = raw.slice();
+      } else if (method === 8) {
+        data = inflateRaw(raw);
+      } else {
+        throw new Error('不支持的压缩方式：' + method);
+      }
+      if (uncompSize && data.length !== uncompSize) {
+        throw new Error('解压长度不匹配：' + name);
+      }
+      if (flags & 0x0001) throw new Error('不支持加密的压缩包');
+      files.set(name, data);
+    }
+    return {
+      files: files,
+      names: Array.from(files.keys()),
+      has: function (name) { return files.has(name); },
+      get: function (name) { return files.get(name); },
+      text: function (name) {
+        var data = files.get(name);
+        return data ? utf8Decode(data) : '';
+      }
+    };
+  }
+
+  /* ----------------------------- ZIP 写入 ----------------------------- */
+  function dosDateTime(date) {
+    var d = date || new Date();
+    var time = ((d.getHours() & 0x1F) << 11) | ((d.getMinutes() & 0x3F) << 5) | ((d.getSeconds() / 2) & 0x1F);
+    var day = (((d.getFullYear() - 1980) & 0x7F) << 9) | (((d.getMonth() + 1) & 0x0F) << 5) | (d.getDate() & 0x1F);
+    return { time: time, date: day };
+  }
+
+  function zip(entries, options) {
+    var opts = options || {};
+    var now = dosDateTime(opts.date);
+    var localParts = [];
+    var centralParts = [];
+    var offset = 0;
+
+    entries.forEach(function (entry) {
+      var nameBytes = utf8Encode(entry.name);
+      var data = entry.data instanceof Uint8Array ? entry.data : new Uint8Array(entry.data);
+      var crc = crc32(data);
+      var local = new Uint8Array(30 + nameBytes.length);
+      var lv = new DataView(local.buffer);
+      lv.setUint32(0, 0x04034B50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true);
+      lv.setUint16(8, 0, true);
+      lv.setUint16(10, now.time, true);
+      lv.setUint16(12, now.date, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, data.length, true);
+      lv.setUint32(22, data.length, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      local.set(nameBytes, 30);
+
+      var central = new Uint8Array(46 + nameBytes.length);
+      var cv = new DataView(central.buffer);
+      cv.setUint32(0, 0x02014B50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, now.time, true);
+      cv.setUint16(14, now.date, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, data.length, true);
+      cv.setUint32(24, data.length, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      central.set(nameBytes, 46);
+
+      localParts.push(local, data);
+      centralParts.push(central);
+      offset += local.length + data.length;
+    });
+
+    var centralSize = centralParts.reduce(function (sum, part) { return sum + part.length; }, 0);
+    var eocd = new Uint8Array(22);
+    var ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054B50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, entries.length, true);
+    ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, centralSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+
+    var total = offset + centralSize + 22;
+    var result = new Uint8Array(total);
+    var cursor = 0;
+    localParts.concat(centralParts, [eocd]).forEach(function (part) {
+      result.set(part, cursor);
+      cursor += part.length;
+    });
+    return result;
+  }
+
+  var api = {
+    crc32: crc32,
+    inflateRaw: inflateRaw,
+    unzip: unzip,
+    zip: zip,
+    utf8Encode: utf8Encode,
+    utf8Decode: utf8Decode
+  };
+
+  global.ZipUtil = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+  </script>
+  <script>
+/*!
+ * xlsx.js —— 零依赖 .xlsx 读取 / 写入
+ * 读取：ZIP + XML（inlineStr / sharedStrings / 数值 / 日期样式 / 合并单元格）
+ * 写入：最小 OOXML 包（STORE 压缩），Excel / WPS / 安卓 Office 均可打开
+ */
+(function (global) {
+  'use strict';
+
+  var Zip = (typeof ZipUtil !== 'undefined') ? ZipUtil
+    : (typeof require === 'function' ? require('./zip.js') : null);
+
+  /* ----------------------------- XML 工具 ----------------------------- */
+  function unescapeXml(text) {
+    if (!text) return '';
+    return text
+      .replace(/&#x([0-9a-fA-F]+);/g, function (_, hex) {
+        return String.fromCodePoint(parseInt(hex, 16));
+      })
+      .replace(/&#(\d+);/g, function (_, dec) {
+        return String.fromCodePoint(parseInt(dec, 10));
+      })
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&apos;/g, "'")
+      .replace(/&amp;/g, '&')
+      .replace(/_x000D_/g, '\r')
+      .replace(/_x000A_/g, '\n')
+      .replace(/_x0009_/g, '\t');
+  }
+
+  function escapeXml(text) {
+    return String(text == null ? '' : text)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function parseAttrs(source) {
+    var attrs = {};
+    var re = /([A-Za-z_][\w:.-]*)\s*=\s*"([^"]*)"/g;
+    var match;
+    while ((match = re.exec(source))) attrs[match[1]] = match[2];
+    return attrs;
+  }
+
+  function collectText(xml) {
+    var clean = xml.replace(/<rPh\b[\s\S]*?<\/rPh>/g, '');
+    var parts = [];
+    var re = /<t\b[^>]*>([\s\S]*?)<\/t>/g;
+    var match;
+    while ((match = re.exec(clean))) parts.push(unescapeXml(match[1]));
+    if (!parts.length) {
+      var single = /<t\b[^>]*\/>/.test(clean);
+      if (single) return '';
+    }
+    return parts.join('');
+  }
+
+  function columnIndex(ref) {
+    var letters = /^([A-Z]+)/.exec(String(ref || '').toUpperCase());
+    if (!letters) return -1;
+    var value = 0;
+    for (var i = 0; i < letters[1].length; i++) {
+      value = value * 26 + (letters[1].charCodeAt(i) - 64);
+    }
+    return value - 1;
+  }
+
+  function columnName(index) {
+    var name = '';
+    var n = index + 1;
+    while (n > 0) {
+      var rem = (n - 1) % 26;
+      name = String.fromCharCode(65 + rem) + name;
+      n = Math.floor((n - 1) / 26);
+    }
+    return name;
+  }
+
+  /* ------------------------------ 样式 ------------------------------ */
+  var BUILTIN_DATE_FORMATS = {
+    14: 1, 15: 1, 16: 1, 17: 1, 18: 1, 19: 1, 20: 1, 21: 1, 22: 1,
+    27: 1, 28: 1, 29: 1, 30: 1, 31: 1, 32: 1, 33: 1, 34: 1, 35: 1, 36: 1,
+    45: 1, 46: 1, 47: 1, 50: 1, 51: 1, 52: 1, 53: 1, 54: 1, 55: 1, 56: 1, 57: 1, 58: 1
+  };
+
+  function isDateFormatCode(code) {
+    if (!code) return false;
+    var cleaned = String(code)
+      .replace(/"[^"]*"/g, '')
+      .replace(/\[[^\]]*\]/g, '')
+      .replace(/\\./g, '');
+    if (/^(h+|m+|s+|0+)$/i.test(cleaned)) return false;
+    return /[ymd]/i.test(cleaned);
+  }
+
+  function parseStyles(xml) {
+    var custom = {};
+    var xfFormats = [];
+    if (!xml) return { dateStyles: {}, numFormats: custom };
+    var numFmtRe = /<numFmt\b([^>]*?)\/?>/g;
+    var match;
+    while ((match = numFmtRe.exec(xml))) {
+      var attrs = parseAttrs(match[1]);
+      if (attrs.numFmtId) custom[attrs.numFmtId] = attrs.formatCode || '';
+    }
+    var xfsBlock = /<cellXfs\b[^>]*>([\s\S]*?)<\/cellXfs>/.exec(xml);
+    if (xfsBlock) {
+      var xfRe = /<xf\b([^>]*?)(?:\/>|>[\s\S]*?<\/xf>)/g;
+      while ((match = xfRe.exec(xfsBlock[1]))) {
+        var xfAttrs = parseAttrs(match[1]);
+        xfFormats.push(xfAttrs.numFmtId ? parseInt(xfAttrs.numFmtId, 10) : 0);
+      }
+    }
+    var dateStyles = {};
+    xfFormats.forEach(function (fmtId, index) {
+      if (BUILTIN_DATE_FORMATS[fmtId]) dateStyles[index] = true;
+      else if (custom[fmtId] && isDateFormatCode(custom[fmtId])) dateStyles[index] = true;
+    });
+    return { dateStyles: dateStyles, numFormats: custom };
+  }
+
+  function serialToDateText(serial) {
+    var ms = Math.round(serial * 86400000);
+    var date = new Date(Date.UTC(1899, 11, 30) + ms);
+    if (isNaN(date.getTime())) return String(serial);
+    var y = date.getUTCFullYear();
+    var m = date.getUTCMonth() + 1;
+    var d = date.getUTCDate();
+    var hh = date.getUTCHours();
+    var mm = date.getUTCMinutes();
+    var ss = date.getUTCSeconds();
+    if (hh || mm || ss) {
+      return y + '.' + m + '.' + d + ' ' + pad2(hh) + ':' + pad2(mm);
+    }
+    return y + '.' + m + '.' + d;
+  }
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  function formatNumber(value) {
+    if (!isFinite(value)) return String(value);
+    if (Number.isInteger(value)) return String(value);
+    var text = String(Number(value.toFixed(10)));
+    return text;
+  }
+
+  /* ------------------------------ 读取 ------------------------------ */
+  function parseSharedStrings(xml) {
+    var list = [];
+    if (!xml) return list;
+    var re = /<si\b[^>]*>([\s\S]*?)<\/si>/g;
+    var match;
+    while ((match = re.exec(xml))) list.push(collectText(match[1]));
+    return list;
+  }
+
+  function parseSheet(xml, shared, styles) {
+    var rows = [];
+    var merges = [];
+    var maxCol = 0;
+    var sheetData = /<sheetData\b[^>]*>([\s\S]*?)<\/sheetData>/.exec(xml);
+    var body = sheetData ? sheetData[1] : xml;
+    var rowRe = /<row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/row>)/g;
+    var match;
+    var nextRow = 0;
+    while ((match = rowRe.exec(body))) {
+      var rowAttrs = parseAttrs(match[1]);
+      var rowIndex = rowAttrs.r ? parseInt(rowAttrs.r, 10) - 1 : nextRow;
+      nextRow = rowIndex + 1;
+      var cells = [];
+      if (match[2]) {
+        var cellRe = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
+        var cellMatch;
+        var fallbackCol = 0;
+        while ((cellMatch = cellRe.exec(match[2]))) {
+          var cellAttrs = parseAttrs(cellMatch[1]);
+          var col = cellAttrs.r ? columnIndex(cellAttrs.r) : fallbackCol;
+          if (col < 0) col = fallbackCol;
+          fallbackCol = col + 1;
+          var raw = cellMatch[2] || '';
+          var type = cellAttrs.t || 'n';
+          var value = '';
+
+          if (type === 'inlineStr') {
+            var isBlock = /<is\b[^>]*>([\s\S]*?)<\/is>/.exec(raw);
+            value = isBlock ? collectText(isBlock[1]) : collectText(raw);
+          } else if (type === 's') {
+            var idx = /<v\b[^>]*>([\s\S]*?)<\/v>/.exec(raw);
+            var sharedIndex = idx ? parseInt(idx[1], 10) : -1;
+            value = sharedIndex >= 0 && sharedIndex < shared.length ? shared[sharedIndex] : '';
+          } else if (type === 'str') {
+            var strVal = /<v\b[^>]*>([\s\S]*?)<\/v>/.exec(raw);
+            value = strVal ? unescapeXml(strVal[1]) : '';
+          } else if (type === 'b') {
+            var boolVal = /<v\b[^>]*>([\s\S]*?)<\/v>/.exec(raw);
+            value = boolVal && boolVal[1] === '1' ? 'TRUE' : 'FALSE';
+          } else if (type === 'e') {
+            value = '';
+          } else {
+            var numVal = /<v\b[^>]*>([\s\S]*?)<\/v>/.exec(raw);
+            if (numVal && numVal[1] !== '') {
+              var numeric = parseFloat(numVal[1]);
+              var styleIndex = cellAttrs.s ? parseInt(cellAttrs.s, 10) : 0;
+              if (isFinite(numeric)) {
+                value = styles.dateStyles[styleIndex] ? serialToDateText(numeric) : formatNumber(numeric);
+              } else {
+                value = unescapeXml(numVal[1]);
+              }
+            }
+          }
+          cells[col] = value;
+          if (col > maxCol) maxCol = col;
+        }
+      }
+      rows[rowIndex] = cells;
+    }
+
+    var mergeRe = /<mergeCell\b[^>]*ref="([^"]+)"/g;
+    while ((match = mergeRe.exec(xml))) {
+      var bounds = /^([A-Z]+)(\d+):([A-Z]+)(\d+)$/i.exec(match[1]);
+      if (!bounds) continue;
+      merges.push({
+        r1: parseInt(bounds[2], 10) - 1,
+        c1: columnIndex(bounds[1]),
+        r2: parseInt(bounds[4], 10) - 1,
+        c2: columnIndex(bounds[3])
+      });
+    }
+
+    var width = Math.max(maxCol + 1, 1);
+    var matrix = [];
+    for (var r = 0; r < rows.length; r++) {
+      var row = rows[r] || [];
+      var out = new Array(width);
+      for (var c = 0; c < width; c++) out[c] = row[c] == null ? '' : row[c];
+      matrix.push(out);
+    }
+    return { matrix: matrix, merges: merges };
+  }
+
+  function resolveFirstSheet(zip) {
+    var workbook = zip.text('xl/workbook.xml');
+    var target = '';
+    var name = '';
+    if (workbook) {
+      var sheetMatch = /<sheet\b([^>]*?)\/?>/.exec(workbook);
+      if (sheetMatch) {
+        var attrs = parseAttrs(sheetMatch[1]);
+        name = attrs.name || '';
+        var rid = attrs['r:id'] || attrs['relationship:id'] || '';
+        if (rid) {
+          var rels = zip.text('xl/_rels/workbook.xml.rels');
+          var relRe = /<Relationship\b([^>]*?)\/?>/g;
+          var relMatch;
+          while ((relMatch = relRe.exec(rels || ''))) {
+            var relAttrs = parseAttrs(relMatch[1]);
+            if (relAttrs.Id === rid) {
+              target = relAttrs.Target || '';
+              break;
+            }
+          }
+        }
+      }
+    }
+    if (!target) {
+      target = zip.names.filter(function (n) { return /^xl\/worksheets\/sheet\d*\.xml$/.test(n); })[0] || '';
+    }
+    if (target.charAt(0) === '/') target = target.slice(1);
+    else if (!/^xl\//.test(target)) target = 'xl/' + target;
+    return { path: target, name: name };
+  }
+
+  function readXlsx(buffer) {
+    var zip = Zip.unzip(buffer);
+    var shared = parseSharedStrings(zip.text('xl/sharedStrings.xml'));
+    var styles = parseStyles(zip.text('xl/styles.xml'));
+    var first = resolveFirstSheet(zip);
+    if (!first.path || !zip.has(first.path)) {
+      throw new Error('未找到工作表，请确认文件是 .xlsx 格式');
+    }
+    var sheet = parseSheet(zip.text(first.path), shared, styles);
+    return {
+      sheetName: first.name || 'Sheet1',
+      matrix: sheet.matrix,
+      merges: sheet.merges
+    };
+  }
+
+  /* ---------------------- 合并单元格（竖向）填充 ---------------------- */
+  function fillVerticalMerges(matrix, merges) {
+    merges.forEach(function (m) {
+      if (m.c1 !== m.c2 || m.r2 <= m.r1) return;
+      var value = (matrix[m.r1] && matrix[m.r1][m.c1]) || '';
+      for (var r = m.r1 + 1; r <= m.r2 && r < matrix.length; r++) {
+        if (!matrix[r]) continue;
+        if (matrix[r][m.c1] == null || matrix[r][m.c1] === '') matrix[r][m.c1] = value;
+      }
+    });
+    return matrix;
+  }
+
+  /* ------------------------------ 写入 ------------------------------ */
+  var CONTENT_TYPES = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+    '<Default Extension="xml" ContentType="application/xml"/>' +
+    '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+    '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+    '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+    '</Types>';
+
+  var ROOT_RELS = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+    '</Relationships>';
+
+  var WORKBOOK_RELS = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+    '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+    '</Relationships>';
+
+  var STYLES_XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+    '<fonts count="2">' +
+    '<font><sz val="11"/><color theme="1"/><name val="宋体"/><charset val="134"/></font>' +
+    '<font><b/><sz val="11"/><color rgb="FF1F3A68"/><name val="宋体"/><charset val="134"/></font>' +
+    '</fonts>' +
+    '<fills count="2"><fill><patternFill patternType="none"/></fill>' +
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFDCE6F1"/><bgColor indexed="64"/></patternFill></fill></fills>' +
+    '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>' +
+    '<border><left style="thin"><color rgb="FFB7C4D8"/></left><right style="thin"><color rgb="FFB7C4D8"/></right>' +
+    '<top style="thin"><color rgb="FFB7C4D8"/></top><bottom style="thin"><color rgb="FFB7C4D8"/></bottom><diagonal/></border></borders>' +
+    '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+    '<cellXfs count="3">' +
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+    '<xf numFmtId="0" fontId="1" fillId="1" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">' +
+    '<alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1">' +
+    '<alignment vertical="top" wrapText="1"/></xf>' +
+    '</cellXfs>' +
+    '<cellStyles count="1"><cellStyle name="常规" xfId="0" builtinId="0"/></cellStyles>' +
+    '<dxfs count="0"/><tableStyles count="0"/>' +
+    '</styleSheet>';
+
+  function sheetXml(rows, options) {
+    var opts = options || {};
+    var headerRows = opts.headerRows == null ? 1 : opts.headerRows;
+    var widths = opts.colWidths || [];
+    var maxCols = 0;
+    rows.forEach(function (row) { maxCols = Math.max(maxCols, row.length); });
+    if (!maxCols) maxCols = 1;
+    var lastRef = columnName(maxCols - 1) + Math.max(rows.length, 1);
+
+    var cols = '';
+    if (widths.length) {
+      cols = '<cols>';
+      widths.forEach(function (w, i) {
+        cols += '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>';
+      });
+      cols += '</cols>';
+    }
+
+    var data = '<sheetData>';
+    rows.forEach(function (row, r) {
+      var style = r < headerRows ? 1 : 2;
+      data += '<row r="' + (r + 1) + '">';
+      for (var c = 0; c < row.length; c++) {
+        var value = row[c];
+        if (value == null || value === '') continue;
+        var ref = columnName(c) + (r + 1);
+        if (typeof value === 'number' && isFinite(value)) {
+          data += '<c r="' + ref + '" s="' + style + '"><v>' + value + '</v></c>';
+        } else {
+          var text = String(value);
+          data += '<c r="' + ref + '" s="' + style + '" t="inlineStr"><is><t xml:space="preserve">' +
+            escapeXml(text) + '</t></is></c>';
+        }
+      }
+      data += '</row>';
+    });
+    data += '</sheetData>';
+
+    var freeze = headerRows > 0
+      ? '<sheetViews><sheetView workbookViewId="0" tabSelected="1">' +
+        '<pane ySplit="' + headerRows + '" topLeftCell="A' + (headerRows + 1) +
+        '" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
+      : '<sheetViews><sheetView workbookViewId="0" tabSelected="1"/></sheetViews>';
+
+    var filter = headerRows > 0 && rows.length > 1
+      ? '<autoFilter ref="A1:' + columnName(maxCols - 1) + rows.length + '"/>' : '';
+
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+      '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      '<dimension ref="A1:' + lastRef + '"/>' +
+      freeze +
+      '<sheetFormatPr defaultRowHeight="16.5"/>' +
+      cols + data + filter +
+      '<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>' +
+      '</worksheet>';
+  }
+
+  function writeXlsx(rows, options) {
+    var opts = options || {};
+    var sheetName = opts.sheetName || 'Sheet1';
+    var workbook = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+      '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
+      'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      '<sheets><sheet name="' + escapeXml(sheetName.slice(0, 31)) + '" sheetId="1" r:id="rId1"/></sheets>' +
+      '</workbook>';
+
+    var entries = [
+      { name: '[Content_Types].xml', data: Zip.utf8Encode(CONTENT_TYPES) },
+      { name: '_rels/.rels', data: Zip.utf8Encode(ROOT_RELS) },
+      { name: 'xl/workbook.xml', data: Zip.utf8Encode(workbook) },
+      { name: 'xl/_rels/workbook.xml.rels', data: Zip.utf8Encode(WORKBOOK_RELS) },
+      { name: 'xl/styles.xml', data: Zip.utf8Encode(STYLES_XML) },
+      { name: 'xl/worksheets/sheet1.xml', data: Zip.utf8Encode(sheetXml(rows, opts)) }
+    ];
+    return Zip.zip(entries);
+  }
+
+  var api = {
+    readXlsx: readXlsx,
+    writeXlsx: writeXlsx,
+    fillVerticalMerges: fillVerticalMerges,
+    columnIndex: columnIndex,
+    columnName: columnName,
+    unescapeXml: unescapeXml,
+    escapeXml: escapeXml
+  };
+
+  global.XlsxUtil = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+  </script>
+  <script>
+/*!
+ * docx.js —— 零依赖 .docx 生成
+ * 生成与桌面版「材料.docx」一致的四行式感悟文档：
+ *   时间：… / 项目：… / 主题：… / 感悟：…
+ * 也可输出纯内容（不带标签）版本。
+ */
+(function (global) {
+  'use strict';
+
+  var Zip = (typeof ZipUtil !== 'undefined') ? ZipUtil
+    : (typeof require === 'function' ? require('./zip.js') : null);
+
+  function escapeXml(text) {
+    return String(text == null ? '' : text)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  var CONTENT_TYPES = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+    '<Default Extension="xml" ContentType="application/xml"/>' +
+    '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+    '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>' +
+    '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>' +
+    '<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>' +
+    '</Types>';
+
+  var ROOT_RELS = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>' +
+    '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>' +
+    '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/>' +
+    '</Relationships>';
+
+  var DOCUMENT_RELS = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+    '</Relationships>';
+
+  var STYLES_XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+    '<w:docDefaults>' +
+    '<w:rPrDefault><w:rPr><w:rFonts w:ascii="宋体" w:eastAsia="宋体" w:hAnsi="宋体" w:cs="宋体"/>' +
+    '<w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="en-US" w:eastAsia="zh-CN"/></w:rPr></w:rPrDefault>' +
+    '<w:pPrDefault><w:pPr><w:spacing w:line="360" w:lineRule="auto"/></w:pPr></w:pPrDefault>' +
+    '</w:docDefaults>' +
+    '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>' +
+    '</w:styles>';
+
+  function runXml(text, options) {
+    var opts = options || {};
+    var rPr = '<w:rPr><w:rFonts w:ascii="宋体" w:eastAsia="宋体" w:hAnsi="宋体" w:cs="宋体"/>' +
+      (opts.bold ? '<w:b/><w:bCs/>' : '') +
+      (opts.size ? '<w:sz w:val="' + opts.size + '"/><w:szCs w:val="' + opts.size + '"/>' : '') +
+      '</w:rPr>';
+    var pieces = String(text == null ? '' : text).split('\n');
+    var body = '';
+    for (var i = 0; i < pieces.length; i++) {
+      if (i > 0) body += '<w:br/>';
+      body += '<w:t xml:space="preserve">' + escapeXml(pieces[i]) + '</w:t>';
+    }
+    if (!body) body = '<w:t xml:space="preserve"></w:t>';
+    return '<w:r>' + rPr + body + '</w:r>';
+  }
+
+  function paragraphXml(paragraph) {
+    var p = typeof paragraph === 'string' ? { text: paragraph } : paragraph;
+    var pPr = '<w:pPr>';
+    if (p.align) pPr += '<w:jc w:val="' + p.align + '"/>';
+    if (p.indentChars) {
+      pPr += '<w:ind w:firstLineChars="' + Math.round(p.indentChars * 100) +
+        '" w:firstLine="' + Math.round(p.indentChars * 240) + '"/>';
+    }
+    pPr += '<w:spacing w:before="' + (p.before == null ? 0 : p.before) +
+      '" w:after="' + (p.after == null ? 0 : p.after) +
+      '" w:line="' + (p.line || 360) + '" w:lineRule="auto"/>' +
+      (p.keepNext ? '<w:keepNext/>' : '') + '</w:pPr>';
+    var runs = '';
+    var content = p.runs || [{ text: p.text, bold: p.bold, size: p.size }];
+    content.forEach(function (run) { runs += runXml(run.text, run); });
+    return '<w:p>' + pPr + runs + '</w:p>';
+  }
+
+  function documentXml(paragraphs) {
+    var body = paragraphs.map(paragraphXml).join('');
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+      '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" ' +
+      'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      '<w:body>' + body +
+      '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/>' +
+      '<w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" ' +
+      'w:header="851" w:footer="992" w:gutter="0"/></w:sectPr>' +
+      '</w:body></w:document>';
+  }
+
+  function coreXml(options) {
+    var opts = options || {};
+    var now = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+      '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" ' +
+      'xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" ' +
+      'xmlns:dcmitype="http://purl.org/dc/dcmitype/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">' +
+      '<dc:title>' + escapeXml(opts.title || '综合素质评价') + '</dc:title>' +
+      '<dc:creator>' + escapeXml(opts.creator || '校平台助手') + '</dc:creator>' +
+      '<cp:lastModifiedBy>' + escapeXml(opts.creator || '校平台助手') + '</cp:lastModifiedBy>' +
+      '<dcterms:created xsi:type="dcterms:W3CDTF">' + now + '</dcterms:created>' +
+      '<dcterms:modified xsi:type="dcterms:W3CDTF">' + now + '</dcterms:modified>' +
+      '</cp:coreProperties>';
+  }
+
+  var APP_XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" ' +
+    'xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">' +
+    '<Application>校平台助手</Application><DocSecurity>0</DocSecurity><ScaleCrop>false</ScaleCrop>' +
+    '<Company></Company><LinksUpToDate>false</LinksUpToDate><SharedDoc>false</SharedDoc>' +
+    '<HyperlinksChanged>false</HyperlinksChanged><AppVersion>16.0000</AppVersion></Properties>';
+
+  function buildDocx(paragraphs, options) {
+    var opts = options || {};
+    var entries = [
+      { name: '[Content_Types].xml', data: Zip.utf8Encode(CONTENT_TYPES) },
+      { name: '_rels/.rels', data: Zip.utf8Encode(ROOT_RELS) },
+      { name: 'word/document.xml', data: Zip.utf8Encode(documentXml(paragraphs)) },
+      { name: 'word/_rels/document.xml.rels', data: Zip.utf8Encode(DOCUMENT_RELS) },
+      { name: 'word/styles.xml', data: Zip.utf8Encode(STYLES_XML) },
+      { name: 'docProps/core.xml', data: Zip.utf8Encode(coreXml(opts)) },
+      { name: 'docProps/app.xml', data: Zip.utf8Encode(APP_XML) }
+    ];
+    return Zip.zip(entries);
+  }
+
+  function cleanText(text) {
+    return String(text == null ? '' : text).replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
+  }
+
+  /**
+   * 生成单条感悟文档
+   * @param {{time:string, project:string, activity:string, content:string}} item
+   * @param {{withLabels?:boolean}} [options]
+   */
+  function evaluationDocx(item, options) {
+    var opts = options || {};
+    var withLabels = opts.withLabels !== false;
+    var content = cleanText(item.content);
+    var paragraphs = withLabels
+      ? [
+        '时间：' + cleanText(item.time),
+        '项目：' + cleanText(item.project),
+        '主题：' + cleanText(item.activity),
+        { text: '感悟：' + content, align: 'both', indentChars: 2 },
+        { text: '', line: 700 }
+      ]
+      : [
+        { text: cleanText(item.activity), bold: true, align: 'center', size: 28, after: 240 },
+        { text: content, align: 'both', indentChars: 2 }
+      ];
+    return buildDocx(paragraphs, { title: cleanText(item.activity) + ' 感悟' });
+  }
+
+  var api = {
+    buildDocx: buildDocx,
+    evaluationDocx: evaluationDocx,
+    documentXml: documentXml,
+    escapeXml: escapeXml
+  };
+  global.DocxUtil = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+  </script>
+  <script>
+/*!
+ * data.js —— 校平台数据处理规则（与桌面版 V2.0 保持一致）
+ * 表头识别 / 年级筛选 / 劳动项目改名 / 课时统计 / 文案生成 / 文件命名
+ */
+(function (global) {
+  'use strict';
+
+  var HEADERS = ['序号', '活动起止', '维度', '活动项目', '承担角色', '活动课程名称',
+    '填写年段', '活动地点', '次数', '活动课时/小时'];
+
+  // 兼容本 App 导出的“需要的材料.xlsx”再次导入（activities / content 列）
+  var ALIASES = { 'activities': '活动课程名称', '活动课程': '活动课程名称', 'content': 'content' };
+
+  var GRADES = {
+    '高一': {
+      label: '高一',
+      pattern: '高一|高一、高二|高一、高三|所有学生|所有团员学生|三个年段|主题班会|学生提供自己做家务照片|如有参加志愿者服务活动，可以填写|如有参加中草药种植基地劳动，可以填写|照片班主任自行提供',
+      exact: ['高一', '高一、高二', '三个年段',
+        '所有学生（本月有值周的班级填写，未轮到的班级等后续再补充）（一学期填写一次）',
+        '所有学生（学生自行提供家务劳动照片，3月份已经填写的，不用再填写）（一学期填写一次）',
+        '所有学生', '所有团员学生', '主题班会根据各班开展的情况填写', '学生提供自己做家务照片',
+        '照片班主任自行提供', '如有参加志愿者服务活动，可以填写',
+        '如有参加中草药种植基地劳动，可以填写']
+    },
+    '高二': {
+      label: '高二',
+      pattern: '高二|高一、高二|所有学生|所有团员学生|三个年段|主题班会|学生提供自己做家务照片|如有参加志愿者服务活动，可以填写|如有参加中草药种植基地劳动，可以填写|照片班主任自行提供',
+      exact: ['高二', '高一、高二', '三个年段',
+        '所有学生（本月有值周的班级填写，未轮到的班级等后续再补充）（一学期填写一次）',
+        '所有学生（学生自行提供家务劳动照片，3月份已经填写的，不用再填写）（一学期填写一次）',
+        '照片班主任自行提供', '所有学生', '所有团员学生', '主题班会根据各班开展的情况填写',
+        '学生提供自己做家务照片', '如有参加志愿者服务活动，可以填写',
+        '如有参加中草药种植基地劳动，可以填写']
+    },
+    '高三': {
+      label: '高三',
+      pattern: '高三|所有学生|所有团员学生|三个年段|主题班会|学生提供自己做家务照片|如有参加志愿者服务活动，可以填写|如有参加中草药种植基地劳动，可以填写|照片班主任自行提供',
+      exact: ['高三', '三个年段',
+        '所有学生（本月有值周的班级填写，未轮到的班级等后续再补充）（一学期填写一次）',
+        '所有学生（学生自行提供家务劳动照片，3月份已经填写的，不用再填写）（一学期填写一次）',
+        '所有学生', '所有团员学生', '主题班会根据各班开展的情况填写', '学生提供自己做家务照片',
+        '照片班主任自行提供', '如有参加志愿者服务活动，可以填写',
+        '如有参加中草药种植基地劳动，可以填写']
+    }
+  };
+
+  var LABOR_MAP = {
+    '实践项目：日常生活劳动': '日常生活劳动',
+    '实践项目：服务性劳动': '服务性劳动',
+    '实践项目：生产劳动': '生产劳动'
+  };
+
+  var STAT_KEYS = [
+    ['主题班会', '主题班会'],
+    ['集体活动', '集体活动'],
+    ['实践项目：日常生活劳动', '日常生活劳动'],
+    ['爱党爱国教育', '爱党爱国教育'],
+    ['党团活动', '党团活动'],
+    ['实践项目：服务性劳动', '服务性劳动'],
+    ['实践项目：生产劳动', '生产劳动']
+  ];
+
+  function normalizeHeader(text) {
+    return String(text == null ? '' : text).replace(/[\s\u3000]+/g, '').trim();
+  }
+
+  function normalizeText(text) {
+    return String(text == null ? '' : text).replace(/\r\n?/g, '\n').trim();
+  }
+
+  function toNumber(text) {
+    if (typeof text === 'number') return isFinite(text) ? text : 0;
+    var raw = String(text == null ? '' : text).trim();
+    if (!raw) return 0;
+    // 与桌面版保持一致：只接受纯数字（"每次1" 这类描述不猜测其数值）
+    if (!/^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(raw)) return 0;
+    var value = parseFloat(raw);
+    return isFinite(value) ? value : 0;
+  }
+
+  function findHeader(matrix) {
+    var known = HEADERS.map(normalizeHeader);
+    var best = null;
+    var limit = Math.min(matrix.length, 25);
+    for (var r = 0; r < limit; r++) {
+      var row = matrix[r] || [];
+      var hits = 0;
+      var seen = {};
+      for (var c = 0; c < row.length; c++) {
+        var name = normalizeHeader(row[c]);
+        if (known.indexOf(name) >= 0 && !seen[name]) {
+          seen[name] = true;
+          hits++;
+        }
+      }
+      if (hits >= 4 && (!best || hits > best.hits)) best = { row: r, hits: hits };
+    }
+    return best ? best.row : -1;
+  }
+
+  function buildColumnMap(matrix, headerRow) {
+    var map = {};
+    var known = HEADERS.map(normalizeHeader);
+    var width = 0;
+    for (var r = 0; r <= headerRow; r++) width = Math.max(width, (matrix[r] || []).length);
+    for (var c = 0; c < width; c++) {
+      var name = '';
+      for (var rr = headerRow; rr >= Math.max(0, headerRow - 2); rr--) {
+        var candidate = normalizeHeader((matrix[rr] || [])[c]);
+        if (!candidate) continue;
+        if (ALIASES[candidate]) candidate = ALIASES[candidate];
+        if (known.indexOf(candidate) >= 0 || candidate === 'content') { name = candidate; break; }
+        if (!name) name = candidate;
+      }
+      if (name && !map[name]) map[name] = c;
+    }
+    return map;
+  }
+
+  function cell(row, map, name) {
+    var index = map[name];
+    if (index == null || !row) return '';
+    var value = row[index];
+    return value == null ? '' : String(value);
+  }
+
+  /**
+   * 解析表格矩阵
+   * @param {string[][]} matrix
+   * @param {Array<{r1:number,c1:number,r2:number,c2:number}>} merges
+   * @param {string} grade 高一/高二/高三
+   */
+  function processMatrix(matrix, merges, grade) {
+    var rules = GRADES[grade];
+    if (!rules) throw new Error('未知年级：' + grade);
+
+    var filled = matrix;
+    if (global.XlsxUtil && merges && merges.length) {
+      filled = global.XlsxUtil.fillVerticalMerges(
+        matrix.map(function (row) { return row.slice(); }), merges
+      );
+    }
+
+    var headerRow = findHeader(filled);
+    if (headerRow < 0) {
+      throw new Error('没有识别到校平台表头（需要包含“活动项目”“活动课程名称”“填写年段”等列），请确认导出文件是否正确。');
+    }
+    var map = buildColumnMap(filled, headerRow);
+    var missing = ['活动起止', '活动项目', '活动课程名称', '填写年段'].filter(function (name) {
+      return map[name] == null;
+    });
+    if (missing.length) {
+      throw new Error('缺少必要列：' + missing.join('、') + '。请重新从校平台导出标准 Excel。');
+    }
+
+    var pattern = new RegExp(rules.pattern);
+    var exact = {};
+    rules.exact.forEach(function (value) { exact[value] = true; });
+
+    var items = [];
+    var exactCount = 0;
+    var skippedByYear = 0;
+    var emptyRows = 0;
+
+    for (var r = headerRow + 1; r < filled.length; r++) {
+      var row = filled[r] || [];
+      var project = normalizeText(cell(row, map, '活动项目'));
+      var activity = normalizeText(cell(row, map, '活动课程名称'));
+      var time = normalizeText(cell(row, map, '活动起止'));
+      var year = normalizeText(cell(row, map, '填写年段'));
+      var content = map.content != null ? normalizeText(cell(row, map, 'content')) : '';
+
+      if (!project && !activity) { emptyRows++; continue; }
+      if (project === '活动项目' || activity === '活动课程名称') continue;
+      if (time.indexOf('注意') >= 0) continue;
+      if (LABOR_MAP[project]) activity = LABOR_MAP[project];
+
+      // 已经是本 App 导出的材料表（填写年段被标记为 TRUE），视为已按年级筛选过
+      var prefiltered = /^(true|TRUE|1)$/.test(year);
+      if (!prefiltered && !pattern.test(year)) { skippedByYear++; continue; }
+      if (exact[year]) exactCount++;
+
+      items.push({
+        index: r + 1,
+        time: time,
+        project: project,
+        activity: activity,
+        year: year,
+        hours: toNumber(cell(row, map, '活动课时/小时')),
+        content: content
+      });
+    }
+
+    return {
+      grade: grade,
+      headerRow: headerRow,
+      items: items,
+      exactCount: exactCount,
+      skippedByYear: skippedByYear,
+      emptyRows: emptyRows,
+      columns: Object.keys(map)
+    };
+  }
+
+  function computeStats(items) {
+    var list = STAT_KEYS.map(function (pair) {
+      var keyword = pair[0];
+      var label = pair[1];
+      var hours = 0;
+      var count = 0;
+      items.forEach(function (item) {
+        if (String(item.project).indexOf(keyword) >= 0) {
+          hours += toNumber(item.hours);
+          count++;
+        }
+      });
+      return { label: label, keyword: keyword, hours: Math.round(hours * 100) / 100, count: count };
+    });
+    var total = list.reduce(function (sum, row) { return sum + row.hours; }, 0);
+    return { rows: list, total: Math.round(total * 100) / 100 };
+  }
+
+  function buildPrompt(items, style) {
+    var lines = items.map(function (item, index) {
+      var title = item.activity || item.project || '活动';
+      return (index + 1) + '. ' + title + '（' + (item.time || '时间未填') + '，' + (item.project || '项目未填') + '）';
+    });
+    if (style === 'short') {
+      return '请分别生成关于[' + items.map(function (item) {
+        return item.activity || item.project;
+      }).map(function (text) { return '"' + String(text).replace(/\n/g, ' ') + '"'; }).join(',') +
+        ']的感悟200字';
+    }
+    return '请为下面每一项高中综合素质评价活动，各写一段约 200 字的感悟。\n' +
+      '要求：结合活动内容与个人真实体验，语言真诚、具体，不写空话套话；每段独立成段，不要加标题。\n\n' +
+      lines.join('\n');
+  }
+
+  function itemPrompt(item) {
+    return '请以高中生第一人称，写一段约 200 字的综合素质评价感悟。\n' +
+      '活动主题：' + (item.activity || '未填写') + '\n' +
+      '活动项目：' + (item.project || '未填写') + '\n' +
+      '活动时间：' + (item.time || '未填写') + '\n' +
+      '要求：结合活动过程与真实感受，语言自然真诚，不写空话套话。';
+  }
+
+  function materialsRows(items) {
+    var rows = [['序号', '活动起止', '活动项目', 'activities', '填写年段', 'content']];
+    items.forEach(function (item, index) {
+      rows.push([
+        index + 1,
+        item.time,
+        item.project,
+        item.activity,
+        item.year,
+        item.content || ''
+      ]);
+    });
+    return rows;
+  }
+
+  var ILLEGAL_FILENAME = /[\\/:*?"<>|\u0000-\u001f]/g;
+
+  function safeFilename(name, fallback) {
+    var text = String(name == null ? '' : name)
+      .replace(/\r?\n/g, ' ')
+      .replace(ILLEGAL_FILENAME, '_')
+      .replace(/\s+/g, ' ')
+      .replace(/^\.+/, '')
+      .trim();
+    if (!text) text = fallback || '未命名';
+    if (text.length > 60) text = text.slice(0, 60).trim();
+    return text;
+  }
+
+  /** 为每条记录生成互不重复的 Word 文件名 */
+  function documentNames(items) {
+    var used = {};
+    return items.map(function (item, index) {
+      var base = safeFilename((item.time || '') + (item.activity || ''), '感悟' + (index + 1));
+      var name = base;
+      var suffix = 2;
+      while (used[name]) {
+        name = base + '(' + suffix + ')';
+        suffix++;
+      }
+      used[name] = true;
+      return name + '.docx';
+    });
+  }
+
+  function formatHours(value) {
+    var number = Math.round((toNumber(value)) * 100) / 100;
+    return Number.isInteger(number) ? String(number) : String(number);
+  }
+
+  /* ------------------------------ CSV ------------------------------ */
+  function parseCsv(text) {
+    var content = String(text || '').replace(/^\uFEFF/, '');
+    var delimiter = ',';
+    var firstLine = content.split(/\r?\n/)[0] || '';
+    if (firstLine.indexOf('\t') >= 0 && firstLine.indexOf(',') < 0) delimiter = '\t';
+    var rows = [];
+    var row = [];
+    var field = '';
+    var quoted = false;
+    for (var i = 0; i < content.length; i++) {
+      var ch = content[i];
+      if (quoted) {
+        if (ch === '"') {
+          if (content[i + 1] === '"') { field += '"'; i++; }
+          else quoted = false;
+        } else field += ch;
+      } else if (ch === '"') {
+        quoted = true;
+      } else if (ch === delimiter) {
+        row.push(field); field = '';
+      } else if (ch === '\n') {
+        row.push(field); rows.push(row); row = []; field = '';
+      } else if (ch === '\r') {
+        /* skip */
+      } else {
+        field += ch;
+      }
+    }
+    if (field.length || row.length) { row.push(field); rows.push(row); }
+    return rows.filter(function (line) {
+      return line.some(function (value) { return String(value).trim() !== ''; });
+    });
+  }
+
+  var api = {
+    HEADERS: HEADERS,
+    GRADES: GRADES,
+    processMatrix: processMatrix,
+    computeStats: computeStats,
+    buildPrompt: buildPrompt,
+    itemPrompt: itemPrompt,
+    materialsRows: materialsRows,
+    documentNames: documentNames,
+    safeFilename: safeFilename,
+    formatHours: formatHours,
+    toNumber: toNumber,
+    parseCsv: parseCsv,
+    findHeader: findHeader
+  };
+
+  global.DataUtil = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+  </script>
+  <script>
+/*!
+ * app.js —— 校平台助手 · 移动版交互层
+ * 纯原生 JS，无框架、无网络请求。
+ */
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'xptApp.v1';
+  var MATRIX_KEY = 'xptMatrix.v1';
+  var $ = function (selector, root) { return (root || document).querySelector(selector); };
+  var $$ = function (selector, root) { return Array.prototype.slice.call((root || document).querySelectorAll(selector)); };
+  var tick = function () { return new Promise(function (resolve) { setTimeout(resolve, 16); }); };
+
+  var state = {
+    tab: 'import',
+    grade: '高一',
+    sourceName: '',
+    items: [],
+    matrix: null,
+    merges: [],
+    filter: 'all',
+    settings: { withLabels: true },
+    installPrompt: null
+  };
+
+  var generated = { docs: [], names: [], grade: '高一' };
+  var saveTimer = null;
+  var toastTimer = null;
+  var busyDepth = 0;
+
+  /* ----------------------------- 工具函数 ----------------------------- */
+  function escapeHtml(text) {
+    return String(text == null ? '' : text)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function stamp() {
+    var d = new Date();
+    return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate());
+  }
+
+  function toast(message) {
+    var el = $('#toast');
+    el.textContent = message;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2800);
+  }
+
+  function busy(show, text) {
+    var el = $('#busy');
+    if (show) {
+      busyDepth++;
+      $('#busy-text').textContent = text || '处理中…';
+      el.hidden = false;
+    } else {
+      busyDepth = Math.max(0, busyDepth - 1);
+      if (!busyDepth) el.hidden = true;
+    }
+  }
+
+  function isStandalone() {
+    return window.matchMedia('(display-mode: standalone)').matches ||
+      window.navigator.standalone === true;
+  }
+
+  /* ----------------------------- 本地存储 ----------------------------- */
+  function saveNow() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        grade: state.grade,
+        sourceName: state.sourceName,
+        counted: state.counted || 0,
+        items: state.items.map(function (item) {
+          return {
+            time: item.time, project: item.project, activity: item.activity,
+            year: item.year, hours: item.hours, content: item.content || ''
+          };
+        }),
+        settings: state.settings,
+        savedAt: Date.now()
+      }));
+    } catch (error) { /* 隐私模式或空间不足时静默失败 */ }
+  }
+
+  function scheduleSave() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveNow, 350);
+  }
+
+  function saveMatrix() {
+    try {
+      if (state.matrix) {
+        sessionStorage.setItem(MATRIX_KEY, JSON.stringify({
+          matrix: state.matrix, merges: state.merges, sourceName: state.sourceName
+        }));
+      } else {
+        sessionStorage.removeItem(MATRIX_KEY);
+      }
+    } catch (error) { /* 超出会话存储时仅本次可用 */ }
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      if (data && Array.isArray(data.items)) {
+        state.items = data.items;
+        state.grade = data.grade || '高一';
+        state.sourceName = data.sourceName || '';
+        state.counted = data.counted || 0;
+        if (data.settings) state.settings = Object.assign(state.settings, data.settings);
+      }
+    } catch (error) { /* 忽略损坏的缓存 */ }
+    try {
+      var rawMatrix = sessionStorage.getItem(MATRIX_KEY);
+      if (rawMatrix) {
+        var parsed = JSON.parse(rawMatrix);
+        if (parsed && Array.isArray(parsed.matrix)) {
+          state.matrix = parsed.matrix;
+          state.merges = parsed.merges || [];
+          state.sourceName = parsed.sourceName || state.sourceName;
+        }
+      }
+    } catch (error) { /* 忽略 */ }
+  }
+
+  /* ----------------------------- 导航 ----------------------------- */
+  var TAB_NAMES = { import: '导入', fill: '填写', stats: '统计', me: '我的' };
+
+  function switchTab(tab, options) {
+    var opts = options || {};
+    if (!TAB_NAMES[tab]) return;
+    state.tab = tab;
+    $$('.view').forEach(function (view) {
+      var active = view.getAttribute('data-view') === tab;
+      view.hidden = !active;
+      view.classList.toggle('is-active', active);
+    });
+    $$('.tab').forEach(function (button) {
+      button.classList.toggle('is-active', button.getAttribute('data-tab') === tab);
+    });
+    if (opts.push !== false) {
+      try {
+        history.pushState({ tab: tab }, '', '#' + tab);
+      } catch (error) { /* file:// 下部分浏览器不支持 */ }
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    if (tab === 'fill') {
+      updateFillProgress();
+      autosizeTextareas();
+    }
+  }
+
+  /* ----------------------------- 渲染：首页 ----------------------------- */
+  function renderGrade() {
+    $$('#grade-seg .seg-btn').forEach(function (button) {
+      button.classList.toggle('is-active', button.getAttribute('data-grade') === state.grade);
+    });
+  }
+
+  function timeRange(items) {
+    var values = [];
+    items.forEach(function (item) {
+      var match = /(\d{4})[.\-\/年](\d{1,2})[.\-\/月](\d{1,2})/.exec(item.time || '');
+      if (match) {
+        values.push({ key: Number(match[1] + pad2(match[2]) + pad2(match[3])), text: Number(match[2]) + '.' + Number(match[3]) });
+      }
+    });
+    if (!values.length) return '—';
+    values.sort(function (a, b) { return a.key - b.key; });
+    var first = values[0].text;
+    var last = values[values.length - 1].text;
+    return first === last ? first : first + '–' + last;
+  }
+
+  function renderSummary() {
+    var card = $('#summary-card');
+    var hasItems = state.items.length > 0;
+    card.hidden = !hasItems;
+    $('#fill-total').textContent = state.items.length;
+    if (!hasItems) {
+      $('#sum-file').textContent = '—';
+      return;
+    }
+    $('#sum-file').textContent = state.sourceName || '校平台数据';
+    var categories = {};
+    state.items.forEach(function (item) { categories[item.project || '其他'] = true; });
+    $('#sum-count').textContent = state.items.length;
+    $('#sum-exact').textContent = state.counted || 0;
+    $('#sum-cats').textContent = Object.keys(categories).length;
+    $('#sum-days').textContent = timeRange(state.items);
+    $('#sum-sub').textContent = '已解析 · ' + state.grade + ' · ' + state.items.length + ' 条活动';
+  }
+
+  /* ----------------------------- 渲染：填写 ----------------------------- */
+  function contentLength(item) { return (item.content || '').trim().length; }
+  function isDone(item) { return contentLength(item) > 0; }
+
+  function renderFill() {
+    var list = $('#fill-list');
+    var empty = $('#fill-empty');
+    var actions = $('#fill-actions');
+    var hasItems = state.items.length > 0;
+    empty.hidden = hasItems;
+    actions.hidden = !hasItems;
+    list.hidden = !hasItems;
+    if (!hasItems) {
+      list.innerHTML = '';
+      return;
+    }
+
+    var html = '';
+    state.items.forEach(function (item, index) {
+      var len = contentLength(item);
+      var done = len > 0;
+      var hidden = state.filter === 'todo' && done || state.filter === 'done' && !done;
+      html += '<article class="fill-item' + (done ? ' is-done' : '') + '" data-index="' + index + '"' + (hidden ? ' hidden' : '') + '>' +
+        '<div class="fi-top">' +
+          '<span class="fi-index">' + (index + 1) + '</span>' +
+          '<div class="fi-chips">' +
+            (item.time ? '<span class="fi-chip time">' + escapeHtml(item.time) + '</span>' : '') +
+            (item.project ? '<span class="fi-chip">' + escapeHtml(item.project) + '</span>' : '') +
+          '</div>' +
+          '<button class="fi-copy" type="button" data-act="copy" data-index="' + index + '" aria-label="复制这条活动的提示语">' +
+            '<svg class="icon"><use href="#i-copy"></use></svg>' +
+          '</button>' +
+        '</div>' +
+        '<h3 class="fi-title">' + escapeHtml(item.activity || item.project || '未命名活动') + '</h3>' +
+        '<p class="fi-meta">' + (item.year ? escapeHtml(item.year) : '') + '</p>' +
+        '<textarea class="fi-textarea" data-index="' + index + '" rows="3" ' +
+          'placeholder="写下这次活动的感悟，或粘贴 AI 生成的内容…">' + escapeHtml(item.content || '') + '</textarea>' +
+        '<div class="fi-foot">' +
+          '<span class="fi-done-badge"><svg class="icon"><use href="#i-check"></use></svg> 已填写</span>' +
+          '<span class="fi-count' + (len >= 180 ? ' done' : '') + '">' + len + ' 字</span>' +
+        '</div>' +
+      '</article>';
+    });
+    list.innerHTML = html;
+    autosizeTextareas();
+    updateFillProgress();
+  }
+
+  function autosizeTextareas() {
+    $$('#fill-list textarea').forEach(function (area) {
+      area.style.height = 'auto';
+      var height = area.scrollHeight;
+      if (!height) return;
+      area.style.height = Math.min(Math.max(height, 92), 320) + 'px';
+    });
+  }
+
+  function updateFillProgress() {
+    var total = state.items.length;
+    var done = 0;
+    state.items.forEach(function (item) { if (isDone(item)) done++; });
+    var percent = total ? Math.round(done / total * 100) : 0;
+    $('#fill-count').textContent = done;
+    $('#fill-total').textContent = total;
+    $('#fill-percent').textContent = percent + '%';
+    $('#fill-bar').style.width = percent + '%';
+    $('#btn-generate-text').textContent = total
+      ? '生成 Word 文档' + (done ? '（' + done + '/' + total + '）' : '')
+      : '生成 Word 文档';
+    var dot = $('#tab-dot');
+    dot.hidden = !total || done >= total;
+    $$('#fill-filter .chip[data-filter]').forEach(function (chip) {
+      var filter = chip.getAttribute('data-filter');
+      chip.classList.toggle('is-active', filter === state.filter);
+    });
+  }
+
+  function updateItemUI(index) {
+    var card = $('#fill-list .fill-item[data-index="' + index + '"]');
+    if (!card) return;
+    var item = state.items[index];
+    var len = contentLength(item);
+    var done = len > 0;
+    card.classList.toggle('is-done', done);
+    var count = $('.fi-count', card);
+    if (count) {
+      count.textContent = len + ' 字';
+      count.classList.toggle('done', len >= 180);
+    }
+    if (state.filter === 'todo' && done) card.hidden = true;
+    if (state.filter === 'done' && !done) card.hidden = true;
+    updateFillProgress();
+  }
+
+  function applyFilter(filter) {
+    state.filter = filter;
+    $$('#fill-list .fill-item').forEach(function (card) {
+      var index = Number(card.getAttribute('data-index'));
+      var done = isDone(state.items[index]);
+      card.hidden = (filter === 'todo' && done) || (filter === 'done' && !done);
+    });
+    updateFillProgress();
+  }
+
+  /* ----------------------------- 渲染：统计 ----------------------------- */
+  function renderStats() {
+    var empty = $('#stats-empty');
+    var hasItems = state.items.length > 0;
+    empty.hidden = hasItems;
+    $('#stat-total').textContent = hasItems ? DataUtil.formatHours(DataUtil.computeStats(state.items).total) : '0';
+    $('#stats-sub').textContent = hasItems
+      ? state.grade + ' · ' + state.items.length + ' 条活动 · 仅供参考'
+      : '导入 Excel 后自动统计';
+
+    var stats = DataUtil.computeStats(state.items);
+    var max = 0;
+    stats.rows.forEach(function (row) { max = Math.max(max, row.hours); });
+    var html = '';
+    stats.rows.forEach(function (row) {
+      var width = max > 0 ? Math.max(3, Math.round(row.hours / max * 100)) : 0;
+      html += '<div class="stat-row' + (row.hours ? '' : ' is-empty') + '">' +
+        '<div class="stat-top"><span class="stat-label">' + escapeHtml(row.label) + '</span>' +
+        '<span class="stat-hours' + (row.hours ? '' : ' zero') + '">' +
+        (row.hours ? DataUtil.formatHours(row.hours) + ' 小时' : '本次无填写') + '</span></div>' +
+        '<div class="stat-track"><i class="stat-fill" style="width:' + width + '%"></i></div>' +
+        '</div>';
+    });
+    $('#stat-list').innerHTML = html || '<p class="muted tiny">暂无数据</p>';
+    $('#stat-count-label').textContent = hasItems ? '共 ' + state.items.length + ' 条' : '—';
+  }
+
+  /* ----------------------------- 渲染：我的 ----------------------------- */
+  function renderMe() {
+    var on = state.settings.withLabels !== false;
+    $('#format-switch').classList.toggle('on', on);
+    $('#format-label').textContent = on
+      ? '带标题标签（时间 / 项目 / 主题 / 感悟）'
+      : '纯内容（仅主题 + 感悟正文）';
+    var installCard = $('#install-card');
+    installCard.hidden = isStandalone();
+  }
+
+  function renderAll() {
+    renderGrade();
+    renderSummary();
+    renderFill();
+    renderStats();
+    renderMe();
+  }
+
+  /* ----------------------------- 文件读取 ----------------------------- */
+  function readFileBuffer(file) {
+    if (file.arrayBuffer) return file.arrayBuffer();
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () { resolve(reader.result); };
+      reader.onerror = function () { reject(reader.error || new Error('文件读取失败')); };
+      reader.readAsArrayBuffer(file);
+    });
+  }
+
+  function readFileText(file) {
+    if (file.text) return file.text();
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () { resolve(reader.result); };
+      reader.onerror = function () { reject(reader.error || new Error('文件读取失败')); };
+      reader.readAsText(file, 'utf-8');
+    });
+  }
+
+  function itemKey(item) { return (item.time || '') + '|' + (item.activity || ''); }
+
+  function applyParsed(result, matrix, merges, fileName) {
+    var previous = {};
+    state.items.forEach(function (item) { previous[itemKey(item)] = item.content || ''; });
+
+    state.items = result.items.map(function (item) {
+      var key = itemKey(item);
+      if (previous[key]) item.content = previous[key];
+      return item;
+    });
+    state.counted = result.exactCount;
+    state.sourceName = fileName;
+    state.matrix = matrix;
+    state.merges = merges;
+    state.filter = 'all';
+    saveMatrix();
+    saveNow();
+    renderAll();
+    switchTab('import');
+    setTimeout(function () {
+      var card = $('#summary-card');
+      if (!card || card.hidden) return;
+      try { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      catch (error) { card.scrollIntoView(); }
+    }, 320);
+  }
+
+  function importFile(file) {
+    if (!file) return;
+    var name = file.name || '未命名文件';
+    if (/\.xls$/i.test(name)) {
+      toast('不支持旧版 .xls，请用 Excel/WPS 另存为 .xlsx 后再导入。');
+      return;
+    }
+    if (!/\.(xlsx|csv)$/i.test(name)) {
+      toast('请选择 .xlsx 或 .csv 文件。');
+      return;
+    }
+    busy(true, '正在解析文件…');
+    tick().then(function () {
+      var lower = name.toLowerCase();
+      var promise = lower.endsWith('.csv')
+        ? readFileText(file).then(function (text) {
+          return { matrix: DataUtil.parseCsv(text), merges: [] };
+        })
+        : readFileBuffer(file).then(function (buffer) {
+          return XlsxUtil.readXlsx(buffer);
+        });
+      return promise.then(function (parsed) {
+        var result = DataUtil.processMatrix(parsed.matrix, parsed.merges || [], state.grade);
+        if (!result.items.length) {
+          throw new Error('「' + state.grade + '」没有匹配到活动。请切换年级，或确认文件是校平台导出的综合素质评价 Excel。');
+        }
+        applyParsed(result, parsed.matrix, parsed.merges || [], name);
+        toast('已识别 ' + result.items.length + ' 条活动，需填写 ' + result.exactCount + ' 个校平台');
+      });
+    }).catch(function (error) {
+      toast(error && error.message ? error.message : '解析失败，请检查文件格式。');
+    }).then(function () {
+      busy(false);
+    });
+  }
+
+  /* ----------------------------- 复制 / 下载 ----------------------------- */
+  function copyText(text) {
+    return new Promise(function (resolve) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { resolve(true); }, function () { resolve(fallbackCopy(text)); });
+      } else {
+        resolve(fallbackCopy(text));
+      }
+    });
+  }
+
+  function fallbackCopy(text) {
+    var area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.top = '-1000px';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    area.setSelectionRange(0, text.length);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (error) { ok = false; }
+    area.remove();
+    return ok;
+  }
+
+  function base64FromBytes(bytes) {
+    var binary = '';
+    var chunk = 0x8000;
+    for (var i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+
+  function downloadBlob(blob, filename) {
+    var bridge = window.AndroidSaver;
+    if (bridge && typeof bridge.saveBase64 === 'function') {
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var result = String(reader.result);
+          var base64 = result.slice(result.indexOf(',') + 1);
+          bridge.saveBase64(filename, blob.type || 'application/octet-stream', base64);
+          toast('已保存：' + filename);
+        } catch (error) {
+          toast('保存失败，请改用浏览器打开后下载。');
+        }
+      };
+      reader.readAsDataURL(blob);
+      return;
+    }
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.rel = 'noopener';
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    setTimeout(function () {
+      link.remove();
+      URL.revokeObjectURL(url);
+    }, 1500);
+  }
+
+  function canShareFiles() {
+    return !!(navigator.canShare && navigator.share);
+  }
+
+  function shareFiles(files, title) {
+    if (!canShareFiles()) return Promise.resolve(false);
+    var payload = { files: files, title: title || '校平台材料' };
+    if (!navigator.canShare(payload)) return Promise.resolve(false);
+    return navigator.share(payload).then(function () {
+      return true;
+    }, function (error) {
+      return error && error.name === 'AbortError';
+    });
+  }
+
+  /* ----------------------------- 弹层 ----------------------------- */
+  function openSheet(title, bodyHtml, actions, onClose) {
+    var sheet = $('#sheet');
+    $('#sheet-title').textContent = title;
+    $('#sheet-body').innerHTML = bodyHtml;
+    var foot = $('#sheet-foot');
+    foot.innerHTML = '';
+    (actions || []).forEach(function (action) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'btn ' + (action.primary ? 'btn-primary' : 'btn-soft');
+      button.textContent = action.label;
+      button.addEventListener('click', function () {
+        if (action.onClick) action.onClick();
+        else closeSheet();
+      });
+      foot.appendChild(button);
+    });
+    foot.hidden = !(actions && actions.length);
+    sheet.hidden = false;
+    document.body.style.overflow = 'hidden';
+    sheet._onClose = onClose || null;
+  }
+
+  function closeSheet() {
+    var sheet = $('#sheet');
+    if (sheet.hidden) return;
+    sheet.hidden = true;
+    document.body.style.overflow = '';
+    if (sheet._onClose) { var fn = sheet._onClose; sheet._onClose = null; fn(); }
+  }
+
+  function confirmSheet(title, message, confirmLabel, onConfirm, options) {
+    var opts = options || {};
+    openSheet(title, '<p class="sheet-text">' + escapeHtml(message) + '</p>', [
+      { label: opts.cancelLabel || '取消', onClick: closeSheet },
+      { label: confirmLabel, primary: true, onClick: function () { closeSheet(); onConfirm(); } }
+    ]);
+  }
+
+  /* ----------------------------- 业务动作 ----------------------------- */
+  function copyAllPrompt() {
+    if (!state.items.length) { toast('请先导入 Excel 文件'); return; }
+    copyText(DataUtil.buildPrompt(state.items)).then(function (ok) {
+      toast(ok ? '提示语已复制，可粘贴到 DeepSeek 等 AI 工具' : '复制失败，请长按选择文本复制');
+    });
+  }
+
+  function exportMaterials() {
+    if (!state.items.length) { toast('请先导入 Excel 文件'); return; }
+    try {
+      busy(true, '正在生成材料表…');
+      var rows = DataUtil.materialsRows(state.items);
+      var bytes = XlsxUtil.writeXlsx(rows, {
+        sheetName: '需要的材料',
+        headerRows: 1,
+        colWidths: [6, 14, 26, 42, 24, 60]
+      });
+      var filename = '需要的材料_' + state.grade + '_' + stamp() + '.xlsx';
+      downloadBlob(new Blob([bytes], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      }), filename);
+      toast('已导出材料表，可在 Excel/WPS 中继续填写');
+    } catch (error) {
+      toast('导出失败：' + (error.message || error));
+    } finally {
+      busy(false);
+    }
+  }
+
+  function generateDocuments(scope) {
+    if (!state.items.length) { toast('请先导入 Excel 文件'); return; }
+    var withLabels = state.settings.withLabels !== false;
+    var targets = [];
+    state.items.forEach(function (item, index) {
+      if (scope === 'filled' && !isDone(item)) return;
+      targets.push(index);
+    });
+    if (!targets.length) { toast('还没有填写任何感悟'); return; }
+
+    closeSheet();
+    busy(true, '正在生成 ' + targets.length + ' 个 Word 文档…');
+    tick().then(function () {
+      var names = DataUtil.documentNames(state.items);
+      var files = [];
+      var docs = [];
+      for (var i = 0; i < targets.length; i++) {
+        var index = targets[i];
+        var item = state.items[index];
+        var bytes = DocxUtil.evaluationDocx(item, { withLabels: withLabels });
+        files.push({ name: names[index], data: bytes });
+        docs.push({ name: names[index], bytes: bytes, index: index });
+      }
+      var archive = ZipUtil.zip(files);
+      var zipName = '感悟文档_' + state.grade + '_' + stamp() + '.zip';
+      generated = { docs: docs, names: names, grade: state.grade, archive: archive, zipName: zipName };
+
+      var missing = targets.filter(function (index) { return !isDone(state.items[index]); }).length;
+      var body = '<p class="sheet-text">已生成 <b>' + docs.length + '</b> 个 Word 文档。' +
+        (scope === 'filled'
+          ? '<br>本次只包含已填写感悟的活动。'
+          : (missing ? '<br>其中 ' + missing + ' 条未填写感悟，已按空内容生成。' : '')) +
+        '<br>已开始下载压缩包，如未自动下载，请点下方按钮。</p>' +
+        '<div class="doc-list">' + docs.slice(0, 40).map(function (doc, idx) {
+          return '<div class="doc-row"><span class="doc-ico"><svg class="icon"><use href="#i-file"></use></svg></span>' +
+            '<span class="doc-name">' + escapeHtml(doc.name) + '</span>' +
+            '<button class="doc-dl" type="button" data-doc="' + idx + '">下载</button></div>';
+        }).join('') + '</div>' +
+        (docs.length > 40 ? '<p class="muted tiny" style="margin-top:10px">仅列出前 40 个，其余请下载压缩包。</p>' : '');
+
+      openSheet('生成完成', body, [
+        { label: '分享', onClick: function () { shareDocuments(); } },
+        {
+          label: '下载全部（.zip）', primary: true, onClick: function () {
+            downloadBlob(new Blob([archive], { type: 'application/zip' }), zipName);
+            toast('已开始下载压缩包');
+          }
+        }
+      ]);
+
+      downloadBlob(new Blob([archive], { type: 'application/zip' }), zipName);
+    }).catch(function (error) {
+      toast('生成失败：' + (error && error.message ? error.message : error));
+    }).then(function () {
+      busy(false);
+    });
+  }
+
+  function shareDocuments() {
+    if (!generated.docs.length) { toast('请先生成文档'); return; }
+    var files = generated.docs.map(function (doc) {
+      return new File([doc.bytes], doc.name, {
+        type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+      });
+    });
+    shareFiles(files, '校平台感悟文档').then(function (ok) {
+      if (!ok) toast('当前环境不支持分享，请下载压缩包');
+    });
+  }
+
+  function chooseGenerate() {
+    if (!state.items.length) { toast('请先导入 Excel 文件'); return; }
+    var total = state.items.length;
+    var done = 0;
+    state.items.forEach(function (item) { if (isDone(item)) done++; });
+    if (!done) {
+      confirmSheet('还没有填写感悟', '你还没有填写任何感悟，生成的 Word 会没有正文内容。仍要生成吗？', '继续生成', function () {
+        generateDocuments('all');
+      });
+      return;
+    }
+    if (done < total) {
+      openSheet('生成 Word 文档',
+        '<p class="sheet-text">共 <b>' + total + '</b> 条活动，已填写 <b>' + done + '</b> 条。' +
+        '<br>未填写的 ' + (total - done) + ' 条会生成空感悟文档，建议只生成已填写的部分。</p>',
+        [
+          { label: '取消', onClick: closeSheet },
+          { label: '全部生成', onClick: function () { generateDocuments('all'); } },
+          { label: '仅已填写', primary: true, onClick: function () { generateDocuments('filled'); } }
+        ]);
+      return;
+    }
+    generateDocuments('all');
+  }
+
+  function previewItems() {
+    if (!state.items.length) { toast('请先导入 Excel 文件'); return; }
+    var rows = state.items.map(function (item, index) {
+      return '<tr><td>' + (index + 1) + '</td>' +
+        '<td class="time">' + escapeHtml(item.time) + '</td>' +
+        '<td>' + escapeHtml(item.project) + '</td>' +
+        '<td class="title">' + escapeHtml(item.activity) + '</td>' +
+        '<td>' + (isDone(item) ? '已填' : '待填') + '</td></tr>';
+    }).join('');
+    openSheet('材料清单（' + state.items.length + ' 条）',
+      '<div class="preview-wrap"><table class="preview-table">' +
+      '<colgroup><col style="width:8%"><col style="width:21%"><col style="width:20%">' +
+      '<col style="width:38%"><col style="width:13%"></colgroup>' +
+      '<thead><tr><th>#</th><th>时间</th><th>项目</th><th>主题</th><th>状态</th></tr></thead>' +
+      '<tbody>' + rows + '</tbody></table></div>',
+      [{ label: '关闭', primary: true, onClick: closeSheet }]);
+  }
+
+  function openHelp() {
+    openSheet('使用说明', HELP_HTML, [{ label: '知道了', primary: true, onClick: closeSheet }]);
+  }
+
+  function openPrivacy() {
+    openSheet('隐私与免责声明', PRIVACY_HTML, [{ label: '我知道了', primary: true, onClick: closeSheet }]);
+  }
+
+  function installApp() {
+    if (state.installPrompt) {
+      state.installPrompt.prompt();
+      state.installPrompt.userChoice.then(function () {
+        state.installPrompt = null;
+      });
+      return;
+    }
+    openSheet('安装到手机',
+      '<div class="sheet-text">' +
+      '<h3>安卓（Chrome / Edge / 华为浏览器）</h3>' +
+      '<p>点右上角「⋮」菜单 →「添加到主屏幕」或「安装应用」，之后就能从桌面直接打开，断网也能用。</p>' +
+      '<h3>iPhone / iPad（Safari）</h3>' +
+      '<p>点底部「分享」按钮 →「添加到主屏幕」。</p>' +
+      '<h3>微信内打开</h3>' +
+      '<p>微信内置浏览器不支持安装，请点右上角「…」→「在浏览器打开」后再添加。</p>' +
+      '<h3>想要 .apk 安装包？</h3>' +
+      '<p>本应用是离线网页应用，可用 Android Studio 的 WebView 壳打包（详见随附文档），或使用 HBuilderX 云打包。</p>' +
+      '</div>',
+      [{ label: '知道了', primary: true, onClick: closeSheet }]);
+  }
+
+  function clearData() {
+    confirmSheet('清除本机数据', '将删除已导入的活动列表和所有感悟草稿，且无法恢复。建议先在「我的 → 导出材料表」备份。', '确认清除', function () {
+      state.items = [];
+      state.matrix = null;
+      state.merges = [];
+      state.sourceName = '';
+      state.counted = 0;
+      state.filter = 'all';
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        sessionStorage.removeItem(MATRIX_KEY);
+      } catch (error) { /* 忽略 */ }
+      renderAll();
+      switchTab('import');
+      toast('已清除本机数据');
+    });
+  }
+
+  function switchGrade(grade) {
+    if (grade === state.grade) return;
+    if (state.items.length && !state.matrix) {
+      toast('切换年级需要重新导入原 Excel（当前草稿不会丢失）');
+      return;
+    }
+    var previousGrade = state.grade;
+    state.grade = grade;
+    renderGrade();
+    scheduleSave();
+    if (!state.matrix) {
+      renderSummary();
+      return;
+    }
+    try {
+      var result = DataUtil.processMatrix(state.matrix, state.merges, grade);
+      if (!result.items.length) {
+        state.grade = previousGrade;
+        renderGrade();
+        toast('「' + grade + '」没有匹配到活动');
+        return;
+      }
+      applyParsed(result, state.matrix, state.merges, state.sourceName);
+      toast('已切换为' + grade + '，共 ' + result.items.length + ' 条活动');
+    } catch (error) {
+      state.grade = previousGrade;
+      renderGrade();
+      toast(error.message || '切换失败');
+    }
+  }
+
+  /* ----------------------------- 事件绑定 ----------------------------- */
+  function bindEvents() {
+    $('#tabbar').addEventListener('click', function (event) {
+      var tab = event.target.closest('.tab');
+      if (!tab) return;
+      switchTab(tab.getAttribute('data-tab'));
+    });
+
+    $('#grade-seg').addEventListener('click', function (event) {
+      var button = event.target.closest('.seg-btn');
+      if (button) switchGrade(button.getAttribute('data-grade'));
+    });
+
+    $('#btn-pick').addEventListener('click', function () { $('#file-input').click(); });
+    $('#file-input').addEventListener('change', function (event) {
+      var file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      importFile(file);
+    });
+
+    $('#btn-start-fill').addEventListener('click', function () { switchTab('fill'); });
+    $('#btn-copy-all').addEventListener('click', copyAllPrompt);
+    $('#btn-export').addEventListener('click', exportMaterials);
+    $('#btn-preview').addEventListener('click', previewItems);
+    $('#btn-generate').addEventListener('click', chooseGenerate);
+    $('#btn-copy-all-fill').addEventListener('click', copyAllPrompt);
+    $('#btn-help').addEventListener('click', openHelp);
+    $('#btn-open-help').addEventListener('click', openHelp);
+    $('#btn-open-privacy').addEventListener('click', openPrivacy);
+    $('#btn-install').addEventListener('click', installApp);
+    $('#btn-clear').addEventListener('click', clearData);
+    $('#btn-backup').addEventListener('click', exportMaterials);
+
+    $('#btn-format').addEventListener('click', function () {
+      state.settings.withLabels = state.settings.withLabels === false;
+      renderMe();
+      scheduleSave();
+      toast(state.settings.withLabels ? 'Word 将带标题标签' : 'Word 只输出主题与正文');
+    });
+
+    $$('[data-goto]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        switchTab(button.getAttribute('data-goto'));
+      });
+    });
+
+    $('#fill-filter').addEventListener('click', function (event) {
+      var chip = event.target.closest('.chip[data-filter]');
+      if (chip) applyFilter(chip.getAttribute('data-filter'));
+    });
+
+    var list = $('#fill-list');
+    list.addEventListener('input', function (event) {
+      var area = event.target.closest('textarea[data-index]');
+      if (!area) return;
+      var index = Number(area.getAttribute('data-index'));
+      if (!state.items[index]) return;
+      state.items[index].content = area.value;
+      area.style.height = 'auto';
+      area.style.height = Math.min(Math.max(area.scrollHeight, 92), 320) + 'px';
+      updateItemUI(index);
+      scheduleSave();
+    });
+
+    list.addEventListener('click', function (event) {
+      var button = event.target.closest('[data-act="copy"]');
+      if (!button) return;
+      var index = Number(button.getAttribute('data-index'));
+      var item = state.items[index];
+      if (!item) return;
+      copyText(DataUtil.itemPrompt(item)).then(function (ok) {
+        toast(ok ? '已复制第 ' + (index + 1) + ' 条提示语' : '复制失败，请长按选择文本');
+      });
+    });
+
+    $('#sheet-close').addEventListener('click', closeSheet);
+    $('#sheet-backdrop').addEventListener('click', closeSheet);
+
+    $('#sheet-body').addEventListener('click', function (event) {
+      var button = event.target.closest('[data-doc]');
+      if (!button) return;
+      var doc = generated.docs[Number(button.getAttribute('data-doc'))];
+      if (!doc) return;
+      downloadBlob(new Blob([doc.bytes], {
+        type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+      }), doc.name);
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') closeSheet();
+    });
+
+    window.addEventListener('popstate', function (event) {
+      var tab = event.state && event.state.tab;
+      switchTab(tab && TAB_NAMES[tab] ? tab : 'import', { push: false });
+    });
+
+    window.addEventListener('beforeinstallprompt', function (event) {
+      event.preventDefault();
+      state.installPrompt = event;
+      renderMe();
+    });
+
+    window.addEventListener('appinstalled', function () {
+      state.installPrompt = null;
+      renderMe();
+      toast('已安装到主屏幕');
+    });
+
+    // 桌面端拖拽导入
+    var uploadCard = $('#upload-card');
+    ['dragenter', 'dragover'].forEach(function (name) {
+      uploadCard.addEventListener(name, function (event) {
+        event.preventDefault();
+        uploadCard.classList.add('dragover');
+      });
+    });
+    ['dragleave', 'drop'].forEach(function (name) {
+      uploadCard.addEventListener(name, function (event) {
+        event.preventDefault();
+        uploadCard.classList.remove('dragover');
+      });
+    });
+    uploadCard.addEventListener('drop', function (event) {
+      var file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+      importFile(file);
+    });
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) saveNow();
+    });
+    window.addEventListener('pagehide', saveNow);
+  }
+
+  /* ----------------------------- 静态文案 ----------------------------- */
+  var HELP_HTML = [
+    '<div class="sheet-text">',
+    '<h3>三步流程</h3>',
+    '<p><b>① 导入：</b>在校平台导出综合素质评价 Excel（.xlsx），在「导入」页选择年级后选中文件。</p>',
+    '<p><b>② 填写：</b>「填写」页会按年级筛出需要你填的活动；逐条写感悟，或复制提示语到 DeepSeek 生成后粘贴回来。内容自动保存。</p>',
+    '<p><b>③ 生成：</b>点「生成 Word 文档」，每条活动生成一份 .docx，可打包下载或分享。</p>',
+    '<h3>文件要求</h3>',
+    '<ul>',
+    '<li>必须是校平台导出的 .xlsx（旧版 .xls 请先另存为 .xlsx），也支持 .csv。</li>',
+    '<li>表头需包含「活动起止」「活动项目」「活动课程名称」「填写年段」。</li>',
+    '<li>有合并单元格也没关系，会自动拆开并按年段筛选。</li>',
+    '</ul>',
+    '<h3>年级与筛选规则</h3>',
+    '<p>按「填写年段」列筛选：高一包含高一 / 高一、高二 / 所有学生 / 三个年段 / 主题班会等；高二、高三同理。与桌面版 V2.0 的规则一致。</p>',
+    '<h3>换手机 / 备份</h3>',
+    '<p>在「我的 → 导出材料表」得到 xlsx；换机后在新设备导入这个文件即可继续填写（已填内容会一起带过去）。</p>',
+    '<h3>常见问题</h3>',
+    '<p><b>识别不到表头：</b>确认是校平台导出的原始文件，而不是自己改过表头的表格。</p>',
+    '<p><b>生成后找不到文件：</b>安卓一般保存在「下载」目录；也可在生成完成后点「分享」直接发到微信/QQ。</p>',
+    '<p><b>无法下载：</b>请用 Chrome、Edge、Safari 等浏览器打开；微信内置浏览器请先「在浏览器打开」。</p>',
+    '<p><b>数据在哪：</b>只保存在本机浏览器存储中，不上传服务器。清除浏览器数据或本应用数据会丢失草稿。</p>',
+    '<h3>联系开发者</h3>',
+    '<p>邮箱：gyqx-33@qq.com</p>',
+    '</div>'
+  ].join('');
+
+  var PRIVACY_HTML = [
+    '<div class="sheet-text">',
+    '<h3>一、软件性质</h3>',
+    '<p>本应用为免费、非商业性的辅助工具，按“原样”提供，不对准确性或适用性作任何保证。开发者保留随时更新或停止维护的权利。</p>',
+    '<h3>二、数据与隐私</h3>',
+    '<p>所有 Excel 解析、Word 生成均在你的手机本地完成，<b>不联网、不上传、不收集任何学生信息</b>。数据仅保存在本机浏览器存储中，卸载应用或清除数据即删除。</p>',
+    '<p>你应确保所处理的数据来源合法，并遵守学校规定及《个人信息保护法》等法律法规。</p>',
+    '<h3>三、使用风险</h3>',
+    '<p>使用本应用的全部风险由你自行承担。请在操作前自行备份原始 Excel 与已生成文档；因误操作、设备故障等造成的数据丢失，开发者不承担责任。</p>',
+    '<h3>四、禁止事项</h3>',
+    '<p>严禁将本应用用于商业牟利、二次分发，或用于伪造、篡改综合素质评价等违规用途。严禁导出违反法律法规的内容。</p>',
+    '<h3>五、其他</h3>',
+    '<p>继续使用即视为你已阅读并同意本声明。最终解释权归开发者所有。联系方式：gyqx-33@qq.com。</p>',
+    '<p style="margin-top:14px">版本：移动版 v3.0 · 开发者：By-Sinc_33</p>',
+    '</div>'
+  ].join('');
+
+  /* ----------------------------- 启动 ----------------------------- */
+  function init() {
+    loadState();
+    bindEvents();
+    renderAll();
+    var initial = String(location.hash || '').replace(/^#/, '');
+    switchTab(TAB_NAMES[initial] ? initial : 'import', { push: false });
+    try {
+      history.replaceState({ tab: state.tab }, '', '#' + state.tab);
+    } catch (error) { /* 忽略 file:// 限制 */ }
+
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function () { /* 离线缓存失败不影响使用 */ });
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+
+  </script>
+</body>
+</html>

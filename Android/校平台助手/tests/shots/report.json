@@ -1,0 +1,43 @@
+{
+  "metrics": {
+    "emptySummary": true,
+    "import": {
+      "count": "16",
+      "exact": "5",
+      "cats": "6",
+      "days": "9.1–9.28",
+      "file": "9月份 校平台填写.xlsx",
+      "total": "16"
+    },
+    "fill": {
+      "done": "3",
+      "percent": "19%",
+      "cardCount": 16,
+      "firstDone": true
+    },
+    "generated": {
+      "rows": 3,
+      "title": "生成完成"
+    },
+    "stats": {
+      "total": "51",
+      "rows": 7,
+      "first": "9 小时"
+    },
+    "singleFile": {
+      "title": "校平台助手 · 综合素质评价材料生成（单文件版）",
+      "pick": true,
+      "zip": true,
+      "xlsx": true,
+      "docx": true,
+      "data": true,
+      "app": true,
+      "meVisible": true
+    },
+    "downloads": [
+      "感悟文档_高一_20261205.zip"
+    ],
+    "consoleErrors": [],
+    "exceptions": []
+  }
+}

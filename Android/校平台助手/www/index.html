@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1e3a8a">
+  <meta name="description" content="校平台助手：导入校平台导出的 Excel，按年级筛选活动，逐条填写感悟，一键生成 Word 文档。全程离线运行，数据不出手机。">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="校平台助手">
+  <title>校平台助手 · 综合素质评价材料生成</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4l10-10a2.5 2.5 0 0 0-3.5-3.5L4.5 16.5 4 20Z"/><path d="M13.5 7.5 16.5 10.5"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10m5 10V4m5 16v-7m5 7V7"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c.8-3.6 3.5-5.4 7-5.4s6.2 1.8 7 5.4"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="10" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0 4-4m-4 4-4-4"/><path d="M5 19h14"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 16V4m0 0L8 8m4-4 4 4"/><path d="M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h7l5 5v13H6z"/><path d="M13 3v5h5"/><path d="M9 13h6M9 17h6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 1.8"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.2"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M14 5h5v5"/><path d="M19 5 11 13"/><path d="M9 5H5v14h14v-4"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4 3 7.5 7 9 4-1.5 7-5 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 4l1.8 4.7L18.5 10l-4.7 1.8L12 16.5l-1.8-4.7L5.5 10l4.7-1.3L12 4Z"/><path d="M18 16.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2Z"/></symbol>
+  </svg>
+
+  <div class="app" id="app">
+    <header class="appbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">校</span>
+        <span class="brand-text">
+          <strong>校平台助手</strong>
+          <small>综合素质评价 · 移动版</small>
+        </span>
+      </div>
+      <button class="icon-btn" id="btn-help" type="button" aria-label="使用说明">
+        <svg class="icon"><use href="#i-info"></use></svg>
+      </button>
+    </header>
+
+    <main class="main" id="main">
+      <!-- ==================== 第一步：导入 ==================== -->
+      <section class="view is-active" data-view="import" id="view-import">
+        <div class="hero">
+          <span class="hero-badge"><svg class="icon"><use href="#i-shield"></use></svg> 离线运行 · 数据不出手机</span>
+          <h1>校平台材料，<br>三步就搞定。</h1>
+          <p>导入校平台导出的 Excel，自动筛出你要填的活动，逐条写感悟，一键生成 Word。</p>
+          <ol class="hero-flow">
+            <li><b>1</b>导入筛选</li>
+            <li><b>2</b>填写感悟</li>
+            <li><b>3</b>生成文档</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>选择年级</h2>
+            <span class="muted tiny">按填写年段筛选活动</span>
+          </div>
+          <div class="segmented" id="grade-seg" role="group" aria-label="选择年级">
+            <button type="button" class="seg-btn is-active" data-grade="高一">高一</button>
+            <button type="button" class="seg-btn" data-grade="高二">高二</button>
+            <button type="button" class="seg-btn" data-grade="高三">高三</button>
+          </div>
+        </div>
+
+        <div class="card upload-card" id="upload-card">
+          <button class="btn btn-primary btn-lg btn-block" id="btn-pick" type="button">
+            <svg class="icon"><use href="#i-upload"></use></svg>
+            选择 Excel 文件
+          </button>
+          <p class="muted tiny center">支持 .xlsx / .csv · 可从微信、QQ、文件管理中选择</p>
+        </div>
+
+        <div class="card summary-card" id="summary-card" hidden>
+          <div class="summary-top">
+            <div class="file-chip">
+              <span class="file-ico"><svg class="icon"><use href="#i-file"></use></svg></span>
+              <span class="file-meta">
+                <strong id="sum-file">—</strong>
+                <small id="sum-sub">已解析</small>
+              </span>
+              <span class="ok-badge"><svg class="icon"><use href="#i-check"></use></svg></span>
+            </div>
+          </div>
+          <div class="metrics">
+            <div class="metric"><b id="sum-count">0</b><span>条有效活动</span></div>
+            <div class="metric"><b id="sum-exact">0</b><span>个校平台待填</span></div>
+            <div class="metric"><b id="sum-cats">0</b><span>类活动</span></div>
+            <div class="metric"><b id="sum-days" class="small">—</b><span>时间范围</span></div>
+          </div>
+          <div class="summary-actions">
+            <button class="btn btn-soft" id="btn-preview" type="button">
+              <svg class="icon"><use href="#i-file"></use></svg> 查看清单
+            </button>
+            <button class="btn btn-soft" id="btn-copy-all" type="button">
+              <svg class="icon"><use href="#i-copy"></use></svg> 复制 AI 提示语
+            </button>
+            <button class="btn btn-soft" id="btn-export" type="button">
+              <svg class="icon"><use href="#i-download"></use></svg> 导出材料表
+            </button>
+          </div>
+          <button class="btn btn-primary btn-block" id="btn-start-fill" type="button">
+            开始填写感悟
+            <svg class="icon"><use href="#i-chevron"></use></svg>
+          </button>
+        </div>
+
+        <div class="card steps-card">
+          <h2>它能帮你做什么</h2>
+          <ul class="feature-list">
+            <li><span class="feat-ico"><svg class="icon"><use href="#i-upload"></use></svg></span><div><b>自动清洗 Excel</b><small>拆合并单元格、剔除无关列、按年级过滤</small></div></li>
+            <li><span class="feat-ico"><svg class="icon"><use href="#i-edit"></use></svg></span><div><b>手机逐条填写</b><small>自动保存草稿，随时复制 AI 提示语</small></div></li>
+            <li><span class="feat-ico"><svg class="icon"><use href="#i-download"></use></svg></span><div><b>生成标准 Word</b><small>每条一份 .docx，也能打包下载</small></div></li>
+            <li><span class="feat-ico"><svg class="icon"><use href="#i-clock"></use></svg></span><div><b>活动时长统计</b><small>主题班会、集体活动、劳动教育一目了然</small></div></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ==================== 第二步：填写 ==================== -->
+      <section class="view" data-view="fill" id="view-fill" hidden>
+        <div class="fill-head">
+          <div class="fill-progress">
+            <div class="fill-progress-text"><span>已填写 <b id="fill-count">0</b> / <span id="fill-total">0</span></span><span id="fill-percent">0%</span></div>
+            <div class="progress"><i id="fill-bar" style="width:0%"></i></div>
+          </div>
+          <div class="chips" id="fill-filter">
+            <button type="button" class="chip is-active" data-filter="all">全部</button>
+            <button type="button" class="chip" data-filter="todo">未填写</button>
+            <button type="button" class="chip" data-filter="done">已填写</button>
+            <button type="button" class="chip chip-copy" id="btn-copy-all-fill" title="复制全部提示语">
+              <svg class="icon"><use href="#i-copy"></use></svg> 提示语
+            </button>
+          </div>
+        </div>
+
+        <div class="list" id="fill-list"></div>
+
+        <div class="empty" id="fill-empty" hidden>
+          <div class="empty-art"><svg class="icon"><use href="#i-edit"></use></svg></div>
+          <h3>还没有可填写的活动</h3>
+          <p>先去「导入」选择校平台导出的 Excel 文件。</p>
+          <button class="btn btn-primary" type="button" data-goto="import">去导入</button>
+        </div>
+
+        <div class="fill-actions" id="fill-actions">
+          <button class="btn btn-primary btn-block" id="btn-generate" type="button">
+            <svg class="icon"><use href="#i-download"></use></svg>
+            <span id="btn-generate-text">生成 Word 文档</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== 第三步：统计 ==================== -->
+      <section class="view" data-view="stats" id="view-stats" hidden>
+        <div class="stats-hero">
+          <span class="muted-on-dark">本次活动总时长</span>
+          <div class="stats-total"><b id="stat-total">0</b><small>小时</small></div>
+          <p id="stats-sub">按校平台导出的课时统计</p>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>分类统计</h2><span class="muted tiny" id="stat-count-label">—</span></div>
+          <div class="stat-list" id="stat-list"></div>
+        </div>
+
+        <div class="card note-card">
+          <svg class="icon"><use href="#i-info"></use></svg>
+          <p>统计口径与桌面版一致：按「活动项目」归类，累加「活动课时/小时」。带“每次 1”等文字说明的单元格不计入数值。日常生活劳动填写过可以忽略。数据仅供参考。</p>
+        </div>
+
+        <div class="empty" id="stats-empty" hidden>
+          <div class="empty-art"><svg class="icon"><use href="#i-chart"></use></svg></div>
+          <h3>还没有统计数据</h3>
+          <p>导入 Excel 后会自动统计本次活动时长。</p>
+          <button class="btn btn-primary" type="button" data-goto="import">去导入</button>
+        </div>
+      </section>
+
+      <!-- ==================== 我的 ==================== -->
+      <section class="view" data-view="me" id="view-me" hidden>
+        <div class="profile">
+          <span class="profile-logo">校</span>
+          <div class="profile-info">
+            <h2>校平台助手</h2>
+            <p>移动版 v3.0 · By-Sinc_33</p>
+          </div>
+          <span class="offline-pill"><svg class="icon"><use href="#i-shield"></use></svg> 离线</span>
+        </div>
+
+        <div class="card list-card" id="install-card" hidden>
+          <button class="row" id="btn-install" type="button">
+            <span class="row-ico brand"><svg class="icon"><use href="#i-phone"></use></svg></span>
+            <span class="row-main"><b>安装到手机</b><small>像 App 一样从桌面打开，离线可用</small></span>
+            <svg class="icon row-arrow"><use href="#i-chevron"></use></svg>
+          </button>
+        </div>
+
+        <div class="group-title">快捷入口</div>
+        <div class="card list-card">
+          <a class="row" href="https://fzmhezjx.ceedu.cn/default.aspx" target="_blank" rel="noopener">
+            <span class="row-ico"><svg class="icon"><use href="#i-link"></use></svg></span>
+            <span class="row-main"><b>打开校平台</b><small>fzmhezjx.ceedu.cn</small></span>
+            <svg class="icon row-arrow"><use href="#i-chevron"></use></svg>
+          </a>
+          <a class="row" href="http://112.111.2.107/eedu_pro_fj/r_login.do" target="_blank" rel="noopener">
+            <span class="row-ico"><svg class="icon"><use href="#i-link"></use></svg></span>
+            <span class="row-main"><b>打开省平台</b><small>综合素质评价省级系统</small></span>
+            <svg class="icon row-arrow"><use href="#i-chevron"></use></svg>
+          </a>
+          <a class="row" href="https://chat.deepseek.com/" target="_blank" rel="noopener">
+            <span class="row-ico"><svg class="icon"><use href="#i-sparkle"></use></svg></span>
+            <span class="row-main"><b>打开 DeepSeek</b><small>用复制的提示语生成感悟</small></span>
+            <svg class="icon row-arrow"><use href="#i-chevron"></use></svg>
+          </a>
+        </div>
+
+        <div class="group-title">设置</div>
+        <div class="card list-card">
+          <button class="row" id="btn-format" type="button">
+            <span class="row-ico"><svg class="icon"><use href="#i-file"></use></svg></span>
+            <span class="row-main"><b>Word 文档格式</b><small id="format-label">带标题标签（时间 / 项目 / 主题 / 感悟）</small></span>
+            <span class="switch" id="format-switch" aria-hidden="true"><i></i></span>
+          </button>
+          <button class="row" id="btn-open-help" type="button">
+            <span class="row-ico"><svg class="icon"><use href="#i-info"></use></svg></span>
+            <span class="row-main"><b>使用说明</b><small>三步流程、文件说明、常见问题</small></span>
+            <svg class="icon row-arrow"><use href="#i-chevron"></use></svg>
+          </button>
+          <button class="row" id="btn-open-privacy" type="button">
+            <span class="row-ico"><svg class="icon"><use href="#i-shield"></use></svg></span>
+            <span class="row-main"><b>隐私与免责声明</b><small>纯本地处理，不联网上传</small></span>
+            <svg class="icon row-arrow"><use href="#i-chevron"></use></svg>
+          </button>
+        </div>
+
+        <div class="group-title">数据</div>
+        <div class="card list-card">
+          <button class="row" id="btn-backup" type="button">
+            <span class="row-ico"><svg class="icon"><use href="#i-download"></use></svg></span>
+            <span class="row-main"><b>导出材料表（备份）</b><small>换手机时可用它继续填写</small></span>
+            <svg class="icon row-arrow"><use href="#i-chevron"></use></svg>
+          </button>
+          <button class="row danger" id="btn-clear" type="button">
+            <span class="row-ico"><svg class="icon"><use href="#i-trash"></use></svg></span>
+            <span class="row-main"><b>清除本机数据</b><small>删除已导入的活动和感悟草稿</small></span>
+            <svg class="icon row-arrow"><use href="#i-chevron"></use></svg>
+          </button>
+        </div>
+
+        <p class="foot-note">本工具免费、非商业用途，仅辅助完成校平台填写。<br>请勿用于伪造或篡改综合素质评价。</p>
+      </section>
+    </main>
+
+    <nav class="tabbar" id="tabbar" aria-label="主导航">
+      <button type="button" class="tab is-active" data-tab="import">
+        <svg class="icon"><use href="#i-upload"></use></svg><span>导入</span>
+      </button>
+      <button type="button" class="tab" data-tab="fill">
+        <svg class="icon"><use href="#i-edit"></use></svg><span>填写</span>
+        <i class="tab-dot" id="tab-dot" hidden></i>
+      </button>
+      <button type="button" class="tab" data-tab="stats">
+        <svg class="icon"><use href="#i-chart"></use></svg><span>统计</span>
+      </button>
+      <button type="button" class="tab" data-tab="me">
+        <svg class="icon"><use href="#i-user"></use></svg><span>我的</span>
+      </button>
+    </nav>
+  </div>
+
+  <input type="file" id="file-input" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
+
+  <div class="sheet-wrap" id="sheet" hidden>
+    <div class="sheet-backdrop" id="sheet-backdrop"></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h2 id="sheet-title">标题</h2>
+        <button class="icon-btn" id="sheet-close" type="button" aria-label="关闭">✕</button>
+      </div>
+      <div class="sheet-body" id="sheet-body"></div>
+      <div class="sheet-foot" id="sheet-foot"></div>
+    </div>
+  </div>
+
+  <div class="busy" id="busy" hidden>
+    <div class="spinner"></div>
+    <span id="busy-text">处理中…</span>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/zip.js"></script>
+  <script src="js/xlsx.js"></script>
+  <script src="js/docx.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
