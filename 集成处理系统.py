@@ -1427,6 +1427,7 @@ class App(Tk):
         self.current_frame = None
         self.container.grid(row=0, column=0, sticky=NSEW)
         self.show_frame(HomeFrame)
+        self.grid_propagate(False)
 
     def show_frame(self, frame_class):
         """销毁当前界面，创建并显示新的界面"""
@@ -1466,8 +1467,11 @@ class SetFrame(Frame):
         self.app_explain = Button(self, text='软件说明', command=lambda: app.show_frame(AppExplain), width=30, height=2)
         self.app_explain.grid(row=4, column=0, sticky=NSEW)
 
+        self.app_update = Button(self, text='更新', command=lambda: app.show_frame(ApplicationUpdate),width=30, height=2)
+        self.app_update.grid(row=5, column=0, sticky=NSEW)
+
         self.return_button = Button(self, text="返回上一级", width=30, height=2, command=lambda: app.show_frame(HomeFrame))
-        self.return_button.grid(row=5, column=0, sticky=NSEW)
+        self.return_button.grid(row=6, column=0, sticky=NSEW)
 
 
 class SetColor(Frame):
@@ -1600,6 +1604,19 @@ class AppExplain(Frame):
         Button(self, text="返回上一级", width=12, command=lambda: app.show_frame(SetFrame)).grid(row=1, column=0, sticky=NSEW)
 
 
+class ApplicationUpdate(Frame):
+    def __init__(self, app, master):
+        super().__init__(master)
+        logger.info('进入设置-更新')
+        self.app = app
+        self.frame = (Frame(self, width=600, height=400))
+        self.frame.grid(row=0, column=0, sticky=NSEW)
+        Label(self.frame, text='前往官网获取更新', font=('微软雅黑', 10), width=30).grid(row=0, column=0, sticky=NSEW, padx=10, pady=10)
+        Button(self.frame, text="前往官网", width=30, command=lambda: Web.open_web_official_web(self), font=('微软雅黑', 10)).grid(row=1, column=0, sticky=NSEW, padx=10, pady=10)
+        self.return_button = Button(self.frame, text="返回上一级", width=30, command=lambda: app.show_frame(HomeFrame))
+        self.return_button.grid(row=2, column=0, sticky=NSEW, padx=10, pady=10)
+
+
 class Web:
     def open_web(self):
         logger.info('打开校平台')
@@ -1612,6 +1629,10 @@ class Web:
     def open_web_Province(self):
         logger.info('打开省平台')
         webbrowser.open('http://112.111.2.107/eedu_pro_fj/r_login.do')
+
+    def open_web_official_web(self):
+        logger.info('打开官网')
+        webbrowser.open('https://gyqx-sinc.github.io/-')
 
 
 if __name__ == '__main__':
